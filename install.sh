@@ -85,6 +85,28 @@ for p in root.rglob("*"):
  new=old.replace("__HOME__",home)
  if new!=old: p.write_text(new,encoding="utf-8")
 PY
+ # Customizações Python do Caelestia: só instalar quando a versão do shell coincide com a origem.
+ if [[ -d "$ROOT/config/caelestia/utils" && -f "$ROOT/system/source-profile.txt" ]]; then
+  expected_shell="$(awk -F= '$1=="caelestia_shell_package"{print $2}' "$ROOT/system/source-profile.txt")"
+  current_shell="$(pacman -Q caelestia-shell 2>/dev/null | awk '{print $2}' || true)"
+  if [[ -n "$expected_shell" && "$current_shell" == "$expected_shell" ]]; then
+   utils_path="$(python3 - <<'PY'
+import importlib.util
+spec=importlib.util.find_spec("caelestia.utils")
+if spec and spec.submodule_search_locations:
+ print(next(iter(spec.submodule_search_locations)))
+PY
+)"
+   if [[ -n "$utils_path" && -d "$utils_path" ]]; then
+    backup "$utils_path" "system/caelestia-utils"
+    sudo rm -rf "$utils_path"
+    sudo cp -a "$ROOT/config/caelestia/utils" "$utils_path"
+    echo "[OK] Utilitários Caelestia aplicados com versão compatível."
+   fi
+  else
+   echo "[INFO] Utilitários Python Caelestia ignorados: versão diferente da origem."
+  fi
+ fi
  if [[ -d "$ROOT/config/quickshell/overrides" && -f "$ROOT/system/source-profile.txt" ]]; then
   expqs="$(awk -F= '$1=="quickshell_package"{print $2}' "$ROOT/system/source-profile.txt")"
   expshell="$(awk -F= '$1=="caelestia_shell_package"{print $2}' "$ROOT/system/source-profile.txt")"
