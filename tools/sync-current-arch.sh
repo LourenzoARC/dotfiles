@@ -125,7 +125,7 @@ print(f"[OK] {len(a)} pacotes oficiais e {len(b)} AUR; hardware/CachyOS separado
 PY
 if command -v code >/dev/null 2>&1; then code --list-extensions 2>/dev/null | sort -u > "$DIR/vscode-extensions.txt" || true
 elif command -v code-oss >/dev/null 2>&1; then code-oss --list-extensions 2>/dev/null | sort -u > "$DIR/vscode-extensions.txt" || true; fi
-if command -v flatpak >/dev/null 2>&1; then flatpak list --app --columns=application 2>/dev/null | tail -n +2 | sort -u > "$DIR/packages/flatpak.txt" || true; fi
+if command -v flatpak >/dev/null 2>&1; then flatpak list --app --columns=application 2>/dev/null | grep -E "^[A-Za-z0-9_.-]+$" | sort -u > "$DIR/packages/flatpak.txt" || true; fi
 {
   echo "captured_at=$(date -Is)"
   . /etc/os-release 2>/dev/null || true
