@@ -83,28 +83,81 @@ copy_tree "$HOME/.local/share/icons" "$DIR/.local/share/icons"
 copy_tree "$HOME/.local/share/fonts" "$DIR/.local/share/fonts"
 copy_tree "$HOME/.themes" "$DIR/.themes"
 copy_tree "$HOME/.icons" "$DIR/.icons"
-printf "\nPastas de wallpapers detectadas:\n"
-for p in "$HOME/Pictures/Wallpapers" "$HOME/Imagens/Wallpapers" "$HOME/Wallpapers" "$HOME/wallpapers"; do [[ ! -d "$p" ]] || echo "  $p"; done
-read -r -p "Pasta adicional de wallpapers (Enter mantém os já enviados): " WALL
-if [[ -n "$WALL" ]]; then
-  if [[ "$WALL" == "~/"* ]]; then WALL="$HOME/$(printf "%s" "$WALL" | cut -c3-)"; fi
-  [[ -d "$WALL" ]] || fail "Pasta não encontrada: $WALL"
-  mkdir -p "$DIR/wallpapers/static"; added=0
-  while IFS= read -r -d '' image; do
-    filename="$(basename "$image")"
-    dest="$DIR/wallpapers/static/$filename"
-    if [[ -e "$dest" ]]; then
-      cmp -s "$image" "$dest" && continue
-      hash="$(sha256sum "$image" | cut -c1-8)"
-      stem="$(basename "$filename" | rev | cut -d. -f2- | rev)"
-      ext="$(basename "$filename" | rev | cut -d. -f1 | rev)"
-      dest="$DIR/wallpapers/static/$stem-$hash.$ext"
-    fi
-    cp -n -- "$image" "$dest"; ((added+=1))
-  done < <(find "$WALL" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.gif' \) -print0)
-  echo "[OK] Wallpapers adicionais: $added"
+wall_sources=()
+for p in \
+  "$HOME/Pictures/Wallpapers" \
+  "$HOME/Imagens/Wallpapers" \
+  "$HOME/Wallpapers" \
+  "$HOME/wallpapers" \
+  "$HOME/.local/share/caelestia/wallpapers" \
+  "$HOME/.config/caelestia/wallpapers" \
+  "$HOME/.local/share/backgrounds" \
+  "$HOME/.backgrounds"; do
+  [[ ! -d "$p" ]] || wall_sources+=("$p")
+done
+printf "\nPastas de wallpapers encontradas automaticamente:\n"
+if ((\${#wall_sources[@]})); then
+  printf '  %s\n' "\${wall_sources[@]}"
 else
-  echo "[INFO] Mantendo os wallpapers já existentes no GitHub."
+  echo "  Nenhuma pasta padrão encontrada."
+fi
+read -r -p "Outras pastas para adicionar (separadas por :; Enter usa as encontradas): " extra_wall_dirs
+if [[ -n "$extra_wall_dirs" ]]; then
+  IFS=':' read -r -a extra_dirs <<< "$extra_wall_dirs"
+  for p in "\${extra_dirs[@]}"; do
+    [[ -n "$p" ]] || continue
+    [[ "$p" == "~/"* ]] && p="$HOME/\${p#\~/}"
+    [[ -d "$p" ]] || fail "Pasta de wallpapers não encontrada: $p"
+    wall_sources+=("$(realpath "$p")")
+  done
+fi
+
+mkdir -p "$DIR/wallpapers/static"
+if ((\${#wall_sources[@]})); then
+  stage="$(mktemp -d)"
+  trap 'rm -rf "$stage"; rm -f "$NATIVE" "$FOREIGN"' EXIT
+  declare -A seen_hashes=()
+  while IFS= read -r -d '' existing; do
+    h="$(sha256sum "$existing" | cut -c1-64)"
+    seen_hashes["$h"]=1
+  done < <(find "$DIR/wallpapers/static" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.gif' \) -print0)
+
+  staged=()
+  for source_dir in "\${wall_sources[@]}"; do
+    while IFS= read -r -d '' image; do
+      hash="$(sha256sum "$image" | cut -c1-64)"
+      [[ -n "\${seen_hashes[$hash]:-}" ]] && continue
+      filename="$(basename "$image")"
+      candidate="$filename"
+      if [[ -e "$DIR/wallpapers/static/$candidate" || -e "$stage/$candidate" ]]; then
+        stem="\${filename%.*}"
+        ext="\${filename##*.}"
+        candidate="$stem-\${hash:0:10}.$ext"
+      fi
+      cp -n -- "$image" "$stage/$candidate"
+      if [[ -f "$stage/$candidate" ]]; then
+        staged+=("$candidate")
+        seen_hashes["$hash"]=1
+      fi
+    done < <(find "$source_dir" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.gif' \) -print0)
+  done
+
+  if ((\${#staged[@]})); then
+    printf "\nWallpapers novos encontrados (%s):\n" "\${#staged[@]}"
+    printf '  %s\n' "\${staged[@]}"
+    read -r -p "Adicionar essas imagens à galeria e ao GitHub? [S/n] " confirm_wallpapers
+    if [[ ! "$confirm_wallpapers" =~ ^([nN]|no|NO)$ ]]; then
+      cp -n -- "$stage"/* "$DIR/wallpapers/static/" 2>/dev/null || true
+      echo "[OK] Wallpapers adicionados à coleção."
+    else
+      echo "[INFO] Inclusão de wallpapers cancelada; a coleção existente foi preservada."
+    fi
+  else
+    echo "[INFO] Nenhum wallpaper novo: todas as imagens encontradas já existem na coleção."
+  fi
+  rm -rf -- "$stage"
+else
+  echo "[AVISO] Nenhuma pasta de wallpapers disponível. Informe uma pasta adicional na próxima execução."
 fi
 [[ ! -f "$DIR/update_catalog.py" ]] || python3 "$DIR/update_catalog.py"
 mkdir -p "$DIR/packages" "$DIR/system"
