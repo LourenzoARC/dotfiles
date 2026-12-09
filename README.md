@@ -8,6 +8,7 @@
   <a href="https://github.com/LourenzoARC/LourenzoARC"><img src="https://img.shields.io/badge/maintainer-LourenzoARC-334155?style=flat-square&logo=github&logoColor=white" alt="Maintainer" /></a>
   <img src="https://img.shields.io/badge/platform-Arch%20Linux-1793D1?style=flat-square&logo=archlinux&logoColor=white" alt="Arch Linux" />
   <img src="https://img.shields.io/github/last-commit/LourenzoARC/dotfiles?style=flat-square&label=last%20commit&color=475569" alt="Last commit" />
+  <img src="https://img.shields.io/github/actions/workflow/status/LourenzoARC/dotfiles/validate-shell.yml?branch=main&style=flat-square&label=shell%20checks" alt="Shell checks" />
   <img src="https://img.shields.io/github/repo-size/LourenzoARC/dotfiles?style=flat-square&label=repository%20size&color=475569" alt="Repository size" />
 </p>
 
