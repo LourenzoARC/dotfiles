@@ -1,14 +1,55 @@
 {
-    "appearance": {
-        "transparency": {
-            "enabled": false
-        }
+  "appearance": {
+    "font": {
+      "clock": "Metalmania"
     },
-    "general": {
-        "apps": {
-            "terminal": [
-                "kitty"
-            ]
-        }
+    "padding": {
+      "scale": 1
+    },
+    "rounding": {
+      "scale": 1.2
+    },
+    "spacing": {
+      "scale": 1
+    },
+    "transparency": {
+      "base": 0.93,
+      "enabled": true,
+      "layers": 0.8
     }
+  },
+  "border": {
+    "rounding": 20,
+    "thickness": 8
+  },
+  "dashboard": {
+    "enabled": true,
+    "mediaUpdateInterval": 650,
+    "showOnHover": true
+  },
+  "general": {
+    "apps": {
+      "terminal": [
+        "kitty"
+      ]
+    },
+    "logo": "__HOME__/.config/caelestia/assets/tadashi-logo-png-transparent-3b0bab80.png"
+  },
+  "launcher": {
+    "favouriteApps": [],
+    "hiddenApps": [
+      "blender"
+    ]
+  },
+  "paths": {
+    "lockNoNotifsPic": "__HOME__/.config/caelestia/assets/Design sem nome(1)-2c404ef2.png",
+    "noNotifsPic": "/usr/lib/python3.14/site-packages/caelestia/logosystem/811c257e-7836-5dd3-af5e-9f7206358981-removebg-preview"
+  },
+  "services": {
+    "dataUnits": "Decimal",
+    "defaultPlayer": "Zen (corrigido)",
+    "lyricsBackend": "Auto",
+    "smartScheme": true,
+    "visualiserBars": 32
+  }
 }

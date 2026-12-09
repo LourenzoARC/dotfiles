@@ -8,11 +8,12 @@ from typing import cast
 
 from materialyoucolor.hct import Hct
 from materialyoucolor.utils.color_utils import argb_from_rgb
-from PIL import Image, ImageStat
+from PIL import Image
 
 from caelestia.utils.colourfulness import get_variant
 from caelestia.utils.hypr import message
 from caelestia.utils.material import get_colours_for_image
+from caelestia.utils.profiles import post_process, resolve_mode_variant
 from caelestia.utils.paths import (
     compute_hash,
     get_config,
@@ -27,47 +28,6 @@ from caelestia.utils.theme import apply_colours
 
 def is_valid_image(path: Path) -> bool:
     return path.is_file() and path.suffix.lower() in [".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".gif"]
-
-
-def is_video(path: Path) -> bool:
-    return path.is_file() and path.suffix.lower() in [".mp4", ".webm", ".mkv"]
-
-
-def djb2_hash(s: str) -> str:
-    hash_val = 5381
-    for char in s:
-        hash_val = ((hash_val << 5) + hash_val) + ord(char)
-    return str(hash_val & 0xFFFFFFFF)
-
-
-def extract_thumbnail(video_path: Path, output_path: Path):
-    try:
-        duration = subprocess.run(
-            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video_path)],
-            capture_output=True, text=True, check=True
-        ).stdout.strip()
-        duration = float(duration) if duration else 0
-
-        # Seek to 30% into the clip, capped so we never land past the end
-        seek = max(0.1, min(duration * 0.3, duration - 0.1)) if duration > 0.3 else 0.1
-        
-        subprocess.run(
-            [
-                "ffmpeg", "-y",
-                "-ss", str(seek),
-                "-i", str(video_path),
-                "-vframes", "1",
-                "-vf", "scale=-1:720",
-                "-q:v", "2",
-                "-update", "1",
-                str(output_path)
-            ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL
-        )
-    except subprocess.CalledProcessError:
-        pass
 
 
 def check_wall(wall: Path, filter_size: tuple[int, int], threshold: float) -> bool:
@@ -105,7 +65,7 @@ def get_thumb(wall: Path, cache: Path) -> Path:
     if not thumb.exists():
         with Image.open(wall) as img:
             img = img.convert("RGB")
-            img.thumbnail((128, 128), Image.Resampling.BOX)
+            img.thumbnail((128, 128), Image.Resampling.NEAREST)
             thumb.parent.mkdir(parents=True, exist_ok=True)
             img.save(thumb, "JPEG")
 
@@ -116,10 +76,7 @@ def get_smart_opts(wall: Path, cache: Path) -> dict:
     opts_cache = cache / "smart.json"
 
     try:
-        opts_data = json.loads(opts_cache.read_text())
-        # Garante que se o cache antigo não tiver 'is_dark', ele recalcule
-        if "is_dark" in opts_data:
-            return opts_data
+        return json.loads(opts_cache.read_text())
     except (IOError, json.JSONDecodeError):
         pass
 
@@ -127,19 +84,10 @@ def get_smart_opts(wall: Path, cache: Path) -> dict:
 
     with Image.open(get_thumb(wall, cache)) as img:
         opts["variant"] = get_variant(img)
-
-        # Mede o brilho médio da imagem (0.0 = preto total, 1.0 = branco total)
-        gray_img = img.convert("L")
-        avg_brightness = ImageStat.Stat(gray_img).mean[0] / 255.0
-        
-        # Considera um wallpaper escuro se o brilho médio for menor que 35%
-        opts["is_dark"] = avg_brightness < 0.35
-
-        img_1x1 = img.copy()
-        img_1x1.thumbnail((1, 1), Image.Resampling.BOX)
+        img.thumbnail((1, 1), Image.Resampling.LANCZOS)
 
         # Cast the pixel to a tuple of 3 integers to safely unpack it
-        pixel = cast(tuple[int, int, int], img_1x1.getpixel((0, 0)))
+        pixel = cast(tuple[int, int, int], img.getpixel((0, 0)))
         hct = Hct.from_int(argb_from_rgb(*pixel))
 
         opts["mode"] = "light" if hct.tone > 60 else "dark"
@@ -151,48 +99,25 @@ def get_smart_opts(wall: Path, cache: Path) -> dict:
     return opts
 
 
-def update_mouse_led(colours: dict) -> None:
-    try:
-        primary = colours.get("primary")
-        if primary:
-            clean_color = str(primary).lstrip("#")
-          
-            subprocess.run(
-                ["openrgb", "-m", "Direct", "-c", clean_color],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL
-            )
-    except Exception:
-        pass
-
-
-def get_colours_for_wall(wall: Path | str, no_smart: bool) -> dict:
+def get_colours_for_wall(wall: Path | str, no_smart: bool) -> None:
     wall = Path(wall)
     scheme = get_scheme()
     cache = wallpapers_cache_dir / compute_hash(wall)
 
     if wall.suffix.lower() == ".gif":
         wall = convert_gif(wall)
-    elif is_video(wall):
-        wall = convert_video(wall)
 
     name = "dynamic"
 
     if not no_smart:
         smart_opts = get_smart_opts(wall, cache)
-        
-        # REGRA REFINADA: Usa 'hard' apenas se for monocromático E escuro
-        is_mono = smart_opts.get("variant") == "monochrome"
-        is_dark = smart_opts.get("is_dark", False) and smart_opts.get("mode") == "dark"
-        
-        flavour = "hard" if (is_mono and is_dark) else "default"
-
+        p_mode, p_variant = resolve_mode_variant(smart_opts["mode"], smart_opts["variant"])
         scheme = Scheme(
             {
                 "name": name,
-                "flavour": flavour,
-                "mode": smart_opts["mode"],
-                "variant": smart_opts["variant"],
+                "flavour": scheme.flavour,
+                "mode": p_mode or smart_opts["mode"],
+                "variant": p_variant or smart_opts["variant"],
                 "colours": scheme.colours,
             }
         )
@@ -202,13 +127,13 @@ def get_colours_for_wall(wall: Path | str, no_smart: bool) -> dict:
         "flavour": scheme.flavour,
         "mode": scheme.mode,
         "variant": scheme.variant,
-        "colours": get_colours_for_image(get_thumb(wall, cache), scheme),
+        "colours": post_process(get_colours_for_image(get_thumb(wall, cache), scheme), scheme.mode),
     }
 
 
 def convert_gif(wall: Path) -> Path:
     cache = wallpapers_cache_dir / compute_hash(wall)
-    output_path = cache / "first_frame.jpg"
+    output_path = cache / "first_frame.png"
 
     if not output_path.exists():
         output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -219,132 +144,22 @@ def convert_gif(wall: Path) -> Path:
                 pass
 
             img = img.convert("RGB")
-            img.save(output_path, "JPEG", quality=90)
+            img.save(output_path, "PNG")
 
     return output_path
-
-
-def convert_video(wall: Path) -> Path:
-    from caelestia.utils.paths import c_cache_dir
-    fast_thumb = c_cache_dir / "videothumbs" / f"{djb2_hash(str(wall.resolve()))}.jpg"
-    if fast_thumb.exists():
-        return fast_thumb
-    
-    cache = wallpapers_cache_dir / compute_hash(wall)
-    output_path = cache / "first_frame.jpg"
-    
-    if not output_path.exists():
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            duration_proc = subprocess.run(
-                ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(wall)],
-                capture_output=True, text=True, timeout=1.0
-            )
-            duration_str = duration_proc.stdout.strip()
-            duration = float(duration_str) if duration_str else 0.0
-
-            seek_time = max(1.0, min(duration * 0.2, 4.0)) if duration > 1.0 else 0.2
-
-            subprocess.run(
-                [
-                    "ffmpeg", "-y",
-                    "-ss", f"{seek_time:.2f}",
-                    "-i", str(wall),
-                    "-vframes", "1",
-                    "-q:v", "3",
-                    str(output_path)
-                ],
-                check=True,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL
-            )
-        except Exception:
-            try:
-                subprocess.run(
-                    [
-                        "ffmpeg", "-y",
-                        "-ss", "00:00:01",
-                        "-i", str(wall),
-                        "-vframes", "1",
-                        "-q:v", "3",
-                        str(output_path)
-                    ],
-                    check=True,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL
-                )
-            except Exception:
-                pass
-            
-    return output_path
-
-
-def extract_all_video_thumbs() -> None:
-    from caelestia.utils.paths import wallpapers_dir, c_cache_dir
-    from concurrent.futures import ThreadPoolExecutor
-    import threading
-
-    videothumbs_dir = c_cache_dir / "videothumbs"
-    videothumbs_dir.mkdir(parents=True, exist_ok=True)
-
-    ready_file = Path("/tmp/caelestia_thumb_ready.txt")
-    
-    if ready_file.exists():
-        ready_file.unlink()
-        
-    write_lock = threading.Lock()
-    
-    def process_video(file_path: Path):
-        try:
-            resolved_path = file_path.resolve()
-            h = djb2_hash(str(resolved_path))
-            thumb_path = videothumbs_dir / f"{h}.jpg"
-
-            should_extract = True
-            if thumb_path.exists():
-                try:
-                    with Image.open(thumb_path) as t_img:
-                        if t_img.height >= 500:
-                            should_extract = False
-                except Exception:
-                    pass
-            
-            if should_extract:
-                extract_thumbnail(resolved_path, thumb_path)
-            
-            with write_lock:
-                with ready_file.open("a") as f:
-                    f.write(f"{str(resolved_path)}\n")
-        except Exception as e:
-            print(f"ERROR: {e}")
-
-    video_extensions = {".mp4", ".webm", ".mkv"}
-    videos_to_process = []
-
-    for root_dir, _, files in os.walk(wallpapers_dir):
-        for file in files:
-            file_path = Path(root_dir) / file
-            if file_path.suffix.lower() in video_extensions and file_path.exists():
-                videos_to_process.append(file_path)
-
-    with ThreadPoolExecutor(max_workers=16) as executor:
-        for _ in executor.map(process_video, videos_to_process):
-            pass
 
 
 def set_wallpaper(wall: Path, no_smart: bool) -> None:
+    # Make path absolute
     wall = Path(wall).resolve()
 
-    if not is_valid_image(wall) and not is_video(wall):
-        raise ValueError(f'"{wall}" is not a valid image or video')
+    if not is_valid_image(wall):
+        raise ValueError(f'"{wall}" is not a valid image')
 
-    if wall.suffix.lower() == ".gif":
-        wall_cache = convert_gif(wall)
-    elif is_video(wall):
-        wall_cache = convert_video(wall)
-    else:
-        wall_cache = wall
+    # Use gif's 1st frame for thumb only
+    wall_cache = convert_gif(wall) if wall.suffix.lower() == ".gif" else wall
 
+    # Update files
     wallpaper_path_path.parent.mkdir(parents=True, exist_ok=True)
     wallpaper_path_path.write_text(str(wall))
     wallpaper_link_path.parent.mkdir(parents=True, exist_ok=True)
@@ -353,43 +168,28 @@ def set_wallpaper(wall: Path, no_smart: bool) -> None:
 
     cache = wallpapers_cache_dir / compute_hash(wall_cache)
 
+    # Generate thumbnail or get from cache
     thumb = get_thumb(wall_cache, cache)
     wallpaper_thumbnail_path.parent.mkdir(parents=True, exist_ok=True)
     wallpaper_thumbnail_path.unlink(missing_ok=True)
     wallpaper_thumbnail_path.symlink_to(thumb)
 
-    if is_video(wall):
-        from caelestia.utils.paths import c_cache_dir
-        videothumbs_dir = c_cache_dir / "videothumbs"
-        videothumbs_dir.mkdir(parents=True, exist_ok=True)
-        fast_thumb = videothumbs_dir / f"{djb2_hash(str(wall.resolve()))}.jpg"
-        if not fast_thumb.exists():
-            import shutil
-            shutil.copy2(thumb, fast_thumb)
-
     scheme = get_scheme()
 
-    if scheme.name == "dynamic" and not no_smart:
-        smart_opts = get_smart_opts(wall_cache, cache)
-        scheme.mode = smart_opts["mode"]
-        scheme.variant = smart_opts["variant"]
+    # Change mode and variant based on wallpaper colour (o perfil do mood pode forçar os dois)
+    if scheme.name == "dynamic":
+        smart_opts = {} if no_smart else get_smart_opts(wall_cache, cache)
+        p_mode, p_variant = resolve_mode_variant(smart_opts.get("mode"), smart_opts.get("variant"))
+        if p_mode:
+            scheme._mode = p_mode
+        if p_variant:
+            scheme._variant = p_variant
 
-        # REGRA REFINADA:
-        # Se for monocromático E o wallpaper for predominantemente escuro/preto -> 'hard'
-        # Se for monocromático mas com fundo claro/branco -> 'default'
-        is_mono = scheme.variant == "monochrome"
-        is_dark = smart_opts.get("is_dark", False) and scheme.mode == "dark"
-
-        if is_mono and is_dark:
-            scheme.flavour = "hard"
-        else:
-            scheme.flavour = "default"
-
+    # Update colours
     scheme.update_colours()
     apply_colours(scheme.colours, scheme.mode)
 
-    update_mouse_led(scheme.colours)
-
+    # Run custom post-hook if configured
     cfg = get_config().get("wallpaper", {})
     if post_hook := cfg.get("postHook"):
         subprocess.run(
@@ -407,6 +207,18 @@ def set_wallpaper(wall: Path, no_smart: bool) -> None:
             },
             stderr=subprocess.DEVNULL,
         )
+
+
+def get_current_smart_opts() -> dict:
+    """Modo/variante sugeridos pelo wallpaper atual (usado pelo caelestia-mood)."""
+    wall = get_wallpaper()
+    if not wall:
+        return {}
+    wall = Path(wall.strip())
+    if not wall.is_file():
+        return {}
+    wall_cache = convert_gif(wall) if wall.suffix.lower() == ".gif" else wall
+    return get_smart_opts(wall_cache, wallpapers_cache_dir / compute_hash(wall_cache))
 
 
 def set_random(args: Namespace) -> None:

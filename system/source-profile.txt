@@ -1,0 +1,7 @@
+captured_at=2026-12-09T12:59:57-03:00
+os=Arch Linux
+kernel=7.3.7-arch1-1
+hyprland=Hyprland 0.57.2 built from branch v0.57.2 at commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947 clean (VERSION: bump to 0.57.2).
+fish=fish, versão 4.9.3
+caelestia_shell_package=2.5.0-1
+quickshell_package=0.3.2.r11.g9b0f339-1

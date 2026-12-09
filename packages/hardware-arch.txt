@@ -1,0 +1,7 @@
+# Kernel/microcode/GPU; revise para o hardware de destino.
+intel-ucode
+lib32-mesa
+linux
+linux-firmware
+mesa-utils
+vulkan-intel

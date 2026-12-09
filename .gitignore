@@ -12,3 +12,12 @@
 **/*.pem
 **/*.key
 wallpapers/live/
+/config/fish/fish_variables
+/config/gtk-3.0/bookmarks
+/config/fish/*.backup-*
+/config/fish/functions/*.backup-*
+/config/caelestia/utils/*.bak-mood
+/config/caelestia/utils/material/*.bak-mood
+/config/caelestia/utils/all.zip
+
+/.local/share/icons/hicolor/128x128/apps/0E32_OpenPLC Editor.0.png

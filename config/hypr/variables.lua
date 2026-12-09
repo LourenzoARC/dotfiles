@@ -9,7 +9,7 @@ return {
     terminal                   = "kitty",
     browser                    = "firefox",
     editor                     = "codium",
-    fileExplorer               = "thunar",
+    fileExplorer               = "nautilus",
     audioSettings              = "pavucontrol",
 
     -- Touchpad

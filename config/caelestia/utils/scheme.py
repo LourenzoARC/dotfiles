@@ -173,6 +173,10 @@ class Scheme:
         else:
             self._colours = read_colours_from_file(self.get_colours_path())
 
+        from caelestia.utils.profiles import post_process  # mood: ajustes do perfil ativo
+
+        self._colours = post_process(self._colours, self._mode)
+
     def __str__(self) -> str:
         return (
             f"Current scheme:\n"
@@ -201,7 +205,10 @@ scheme: Scheme | None = None
 
 
 def read_colours_from_file(path: Path) -> dict[str, str]:
-    return {k.strip(): v.strip() for k, v in (line.split(" ") for line in path.read_text().splitlines() if line)}
+    return {
+        k.strip(): v.strip().removeprefix("#")
+        for k, v in (line.split(" ") for line in path.read_text().splitlines() if line)
+    }
 
 
 def get_scheme_path() -> Path:

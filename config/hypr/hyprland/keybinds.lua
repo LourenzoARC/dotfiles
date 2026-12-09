@@ -103,7 +103,7 @@ create_bind(vars.kbWindowGroupCycleNext, hl.dsp.group.next(), repeating)
 create_bind(vars.kbWindowGroupCyclePrev, hl.dsp.group.prev(), repeating)
 create_bind(vars.kbToggleGroup, hl.dsp.group.toggle())
 create_bind(vars.kbUngroup, hl.dsp.window.move({ out_of_group = true }))
-create_bind(vars.kbGroupLockActive, hl.dsp.group.lock_active())
+create_bind(vars.kbGroupLockActive, hl.dsp.group.lock())
 
 -- Window actions
 for _, dir in ipairs({ "left", "right", "up", "down" }) do
@@ -214,4 +214,19 @@ create_bind(
         [["Here's a really long message to test truncation and wrapping\nYou can middle click or flick this notification to dismiss it!"]] ..
         " -a 'Shell' -A 'Test1=I got it!' -A 'Test2=Another action'"
     )
+)
+
+
+
+
+-- Gravacao de tela Caelestia (com audio)
+create_bind(
+    "SUPER + SHIFT + R",
+    hl.dsp.exec_cmd("caelestia record -s -c")
+)
+
+-- Pausar/retomar gravacao Caelestia
+create_bind(
+    "SUPER + SHIFT + P",
+    hl.dsp.exec_cmd("caelestia record -p")
 )

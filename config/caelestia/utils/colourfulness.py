@@ -1,46 +1,43 @@
-import numpy as np
+import math
+
 from PIL import Image
 
+
+def mean(values: list[float]) -> float:
+    return sum(values) / len(values) if values else 0
+
+
+def stddev(values: list[float], mean_val: float) -> float:
+    return math.sqrt(sum((x - mean_val) ** 2 for x in values) / len(values)) if values else 0
+
+
+def calc_colourfulness(image: Image.Image) -> float:
+    # Pillow >= 12.1 deprecou getdata() em favor de get_flattened_data()
+    getter = getattr(image, "get_flattened_data", None) or image.getdata
+    pixels = list(getter())  # List of (R, G, B) tuples
+
+    rg_diffs = []
+    yb_diffs = []
+
+    for r, g, b in pixels:
+        rg = abs(r - g)
+        yb = abs(0.5 * (r + g) - b)
+        rg_diffs.append(rg)
+        yb_diffs.append(yb)
+
+    mean_rg = mean(rg_diffs)
+    mean_yb = mean(yb_diffs)
+    std_rg = stddev(rg_diffs, mean_rg)
+    std_yb = stddev(yb_diffs, mean_yb)
+
+    return math.sqrt(std_rg**2 + std_yb**2) + 0.3 * math.sqrt(mean_rg**2 + mean_yb**2)
+
+
 def get_variant(image: Image.Image) -> str:
-    if getattr(image, "is_animated", False):
-        try:
-            image.seek(image.n_frames // 2)
-        except Exception:
-            pass
+    colourfulness = calc_colourfulness(image)
 
-    if image.mode in ("RGBA", "LA") or (image.mode == "P" and "transparency" in image.info):
-        bg = Image.new("RGB", image.size, (0, 0, 0))
-        bg.paste(image, mask=image.split()[-1] if image.mode != "P" else None)
-        img = bg
-    elif image.mode != "RGB":
-        img = image.convert("RGB")
-    else:
-        img = image
-
-    arr = np.array(img, dtype=np.float32)
-    r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
-
-    max_rgb = np.maximum(r, np.maximum(g, b))
-    min_rgb = np.minimum(r, np.minimum(g, b))
-    chroma = max_rgb - min_rgb
-    total_pixels = chroma.size
-
-    true_black_pixels = np.sum(max_rgb < 35.0)
-    true_black_ratio = true_black_pixels / total_pixels
-
-    colored_pixels = np.sum(chroma >= 20.0)
-    color_ratio = colored_pixels / total_pixels
-
-    vibrant_pixels = np.sum(chroma >= 45.0)
-    vibrant_ratio = vibrant_pixels / total_pixels
-
-    if color_ratio < 0.003:
-        return "monochrome"
-
-    if true_black_ratio >= 0.18 and color_ratio < 0.35 and 0.003 <= vibrant_ratio <= 0.15:
-        return "tonalspot"
-
-    if vibrant_ratio < 0.08:
-        return "fidelity"
-
-    return "vibrant"
+    if colourfulness < 10:
+        return "neutral"
+    if colourfulness < 20:
+        return "content"
+    return "tonalspot"

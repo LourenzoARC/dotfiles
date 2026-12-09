@@ -60,7 +60,7 @@ def gen_replace_dynamic(colours: dict[str, str], template: Path, mode: str) -> s
         col, form = data
         if col not in colours_dyn or not hasattr(colours_dyn[col], form):
             return match.group()
-        return getattr(colours_dyn[col], form)
+        return str(getattr(colours_dyn[col], form))
 
     # match atomic {{ . }} pairs
     dotField = r"\{\{((?:(?!\{\{|\}\}).)*)\}\}"
@@ -313,7 +313,8 @@ def apply_gtk(colours: dict[str, str], mode: str, icon_theme: str | None = None)
         atomic_write(gtk_config_dir / "gtk.css", gtk_template)
         atomic_write(gtk_config_dir / "thunar.css", thunar_template)
 
-    subprocess.run(["dconf", "write", "/org/gnome/desktop/interface/gtk-theme", "'adw-gtk3-dark'"])
+    gtk_theme = "adw-gtk3-dark" if mode == "dark" else "adw-gtk3"
+    subprocess.run(["dconf", "write", "/org/gnome/desktop/interface/gtk-theme", f"'{gtk_theme}'"])
     subprocess.run(["dconf", "write", "/org/gnome/desktop/interface/color-scheme", f"'prefer-{mode}'"])
     gtk_icon_theme = icon_theme if icon_theme is not None else f"Papirus-{mode.capitalize()}"
     subprocess.run(["dconf", "write", "/org/gnome/desktop/interface/icon-theme", f"'{gtk_icon_theme}'"])
@@ -395,6 +396,29 @@ def apply_cava(colours: dict[str, str]) -> None:
 
 
 @log_exception
+def apply_zen(colours: dict[str, str]) -> None:
+    """Gera caelestia-colours.css no chrome/ de cada perfil do Zen Browser (opt-in: enableZen)."""
+    c = lambda k: f"#{colours.get(k, colours['surface'])}"
+    css = (
+        "/* gerado pelo caelestia; use: @import \"caelestia-colours.css\"; no userChrome.css */\n:root {\n"
+        f"  --zen-colors-primary: {c('surfaceContainer')} !important;\n"
+        f"  --zen-colors-secondary: {c('surfaceContainerHigh')} !important;\n"
+        f"  --zen-colors-tertiary: {c('surfaceContainerLowest')} !important;\n"
+        f"  --zen-colors-border: {c('outlineVariant')} !important;\n"
+        f"  --zen-primary-color: {c('primary')} !important;\n"
+    )
+    for name, value in colours.items():
+        css += f"  --cae-{name}: #{value};\n"
+    css += "}\n"
+
+    zen_dir = Path.home() / ".zen"
+    if not zen_dir.is_dir():
+        return
+    for prefs in zen_dir.glob("*/prefs.js"):
+        atomic_write(prefs.parent / "chrome/caelestia-colours.css", css)
+
+
+@log_exception
 def apply_user_templates(colours: dict[str, str], mode: str) -> None:
     if not user_templates_dir.is_dir():
         return
@@ -453,6 +477,14 @@ def apply_colours(colours: dict[str, str], mode: str) -> None:
                 apply_zed(colours, mode)
             if check("enableCava"):
                 apply_cava(colours)
+            if cfg.get("enableZen", False):
+                apply_zen(colours)
+            try:
+                from caelestia.utils.gradient import apply as apply_gradient
+
+                apply_gradient(colours, mode)
+            except Exception as e:
+                print(f"degrade: {e}")
             apply_user_templates(colours, mode)
 
             if post_hook := cfg.get("postHook"):

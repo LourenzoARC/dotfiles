@@ -1,0 +1,8 @@
+# CachyOS/kernel: revisão manual; não instalado automaticamente.
+cachyos-kernel-manager
+cachyos-keyring
+cachyos-mirrorlist
+cachyos-v3-mirrorlist
+cachyos-v4-mirrorlist
+linux-cachyos-bore-lto
+linux-cachyos-bore-lto-headers

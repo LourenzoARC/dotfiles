@@ -14,6 +14,9 @@ from materialyoucolor.utils.math_utils import difference_degrees, rotation_direc
 from typing import Protocol, Any
 
 
+# The base DynamicScheme class requires a 'variant' argument, but the specific
+# subclasses in get_scheme() handle that internally. This Protocol tells the type
+# checker to expect our specific 3-argument setup instead of the base class signature.
 class SchemeConstructor(Protocol):
     def __call__(self, source_color_hct: Any, is_dark: bool, contrast_level: float) -> "DynamicScheme": ...
 
@@ -221,41 +224,13 @@ def gen_scheme(scheme, primary: Hct) -> dict[str, str]:
 
     if scheme.variant == "neutral":
         for name, hct in colours.items():
-            colours[name].chroma -= 15
+            colours[name].chroma = max(0.0, colours[name].chroma - 15)
 
     # Darken surfaces for hard flavour
     if scheme.flavour == "hard":
         for colour in "background", *(k for k in colours.keys() if k.startswith("surface")):
             colours[colour] = lighten(colours[colour], 0.4) if is_light else darken(colours[colour], 0.8)
         colours["term0"] = lighten(colours["term0"], 0.4) if is_light else darken(colours["term0"], 0.9)
-
-    # REGRAS MINIMALISTAS (PRETO OLED + VERMELHO SANGUE PURO / PURE RED)
-    if scheme.variant == "tonalspot" and not is_light:
-        colours["background"] = hex_to_hct("000000")
-        colours["surface"] = hex_to_hct("000000")
-        colours["surfaceDim"] = hex_to_hct("000000")
-        colours["surfaceContainer"] = hex_to_hct("050505")
-        colours["surfaceContainerHigh"] = hex_to_hct("0D0D0D")
-        colours["surfaceContainerHighest"] = hex_to_hct("151515")
-        colours["onBackground"] = hex_to_hct("FFFFFF")
-        colours["onSurface"] = hex_to_hct("FFFFFF")
-        colours["onSurfaceVariant"] = hex_to_hct("CCCCCC")
-
-        # Se for tom de vermelho/magenta (Hue perto do topo 310-360 ou 0-40), força exatamente Vermelho Vivo Puro (24.0)
-        target_hue = primary.hue
-        if target_hue > 310 or target_hue < 40:
-            target_hue = 24.0
-
-        vibrant_chroma = max(primary.chroma * 2.5, 95.0)
-
-        # Tone em 45.0 mantêm a cor viva e profunda sem desbotar para rosa
-        colours["primary"] = Hct.from_hct(target_hue, vibrant_chroma, 45.0)
-        colours["primaryContainer"] = Hct.from_hct(target_hue, vibrant_chroma * 0.85, 18.0)
-        colours["onPrimary"] = hex_to_hct("FFFFFF")
-        colours["onPrimaryContainer"] = Hct.from_hct(target_hue, vibrant_chroma * 0.85, 90.0)
-
-        colours["secondary"] = Hct.from_hct(target_hue, vibrant_chroma * 0.75, 55.0)
-        colours["secondaryContainer"] = Hct.from_hct(target_hue, vibrant_chroma * 0.65, 25.0)
 
     # FIXME: deprecated stuff
     colours["text"] = colours["onBackground"]
@@ -282,6 +257,9 @@ def gen_scheme(scheme, primary: Hct) -> dict[str, str]:
             colours[f"surface{i}"] = (
                 lighten(colours[f"surface{i}"], 0.4) if is_light else darken(colours[f"surface{i}"], 0.8)
             )
+
+    # For debugging
+    # print("\n".join(["{}: \x1b[48;2;{};{};{}m   \x1b[0m".format(n, *c.to_rgba()[:3]) for n, c in colours.items()]))
 
     colours = {k: hex(v.to_int())[4:] for k, v in colours.items()}
 

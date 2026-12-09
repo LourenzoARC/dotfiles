@@ -1,0 +1,6 @@
+com.stremio.Stremio
+io.mrarm.mcpelauncher
+it.mijorus.gearlever
+org.telegram.desktop
+org.vinegarhq.Sober
+org.vinegarhq.Vinegar
