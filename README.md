@@ -42,90 +42,109 @@ Este repositório reúne minhas configurações pessoais para um desktop **Arch 
 | Informações do sistema | **Fastfetch** |
 | Monitor de recursos | **Btop** |
 
-## 🚀 Instalação e uso
+## 🖥️ Reproduzir meu Arch Linux em outro computador
 
-### Opção 1 — Aplicar configurações
+A ideia deste repositório é registrar o estado real do meu computador principal e permitir recriar o ambiente em outro Arch Linux. O fluxo tem duas etapas: sincronizar a máquina original e depois executar o bootstrap na máquina nova.
 
-Para quem já possui o ambiente base instalado e deseja copiar as configurações e utilitários:
+### 1. No meu computador atual — sincronizar configs e wallpapers
 
-```bash
-git clone https://github.com/LourenzoARC/dotfiles.git ~/dotfiles
+Execute no Arch que já está personalizado:
+
+\`\`\`bash
+sudo pacman -S --needed --noconfirm curl git
+curl -fsSL https://raw.githubusercontent.com/LourenzoARC/dotfiles/main/tools/sync-current-arch.sh -o /tmp/dotfiles-sync.sh
+bash /tmp/dotfiles-sync.sh
+\`\`\`
+
+O sincronizador:
+- captura as configurações atuais do Hyprland, Fish, Kitty, Fastfetch, Btop e outros diretórios selecionados em \`~/.config\`;
+- exporta o \`shell.json\` do Caelestia e copia as imagens usadas pelo logo do Tadashi e pelas telas de notificação para assets portáveis;
+- captura os utilitários Python instalados do Caelestia e apenas os QMLs locais que diferem dos arquivos do pacote instalado;
+- registra pacotes oficiais/AUR explicitamente instalados, extensões do VS Code e aplicativos Flatpak;
+- separa kernel, microcode, GPU e pacotes CachyOS para revisão manual;
+- pergunta qual pasta contém wallpapers adicionais, atualiza a galeria e mostra o resumo antes de criar commit e enviar.
+
+**Atenção:** quando o sincronizador perguntar a pasta de wallpapers, informe o caminho absoluto da pasta que contém suas imagens. Pressione Enter para manter os wallpapers que já estão no GitHub. Os 65 wallpapers que já estavam no catálogo continuam preservados. O envio exige que o Git esteja configurado e autenticado para fazer push.
+
+### 2. No computador novo — instalar tudo com um comando
+
+Em uma instalação nova de Arch Linux ou derivado, cole:
+
+\`\`\`bash
+sudo pacman -S --needed --noconfirm curl git && curl -fsSL https://raw.githubusercontent.com/LourenzoARC/dotfiles/main/bootstrap.sh -o /tmp/dotfiles-bootstrap.sh && bash /tmp/dotfiles-bootstrap.sh
+\`\`\`
+
+O bootstrap clona o repositório e executa o instalador. Ele instala os pacotes do snapshot, aplica os dotfiles com backup das configurações existentes, instala os ícones personalizados e copia os wallpapers para \`~/Pictures/Wallpapers/Dotfiles\`.
+
+### Modos de instalação
+
+Depois de clonar o repositório, também é possível escolher o que aplicar:
+
+\`\`\`bash
 cd ~/dotfiles
-mkdir -p ~/.config
-cp -rf config/* ~/.config/
-sudo cp -rf config/caelestia/utils/* /usr/lib/python3.14/site-packages/caelestia/utils/
-```
+bash install.sh --configs-only
+bash install.sh --packages-only
+\`\`\`
 
-**Observação:** o caminho `site-packages` acima corresponde à instalação Python 3.14 usada neste setup. Em outra versão do Python, confira o caminho do pacote Caelestia antes de executar a última linha.
+Para incluir também a lista separada de hardware, use \`bash install.sh --full --include-hardware\` somente depois de conferir os pacotes de GPU/kernel para o computador de destino.
 
-### Opção 2 — Instalação completa
+### O que não é automatizado
 
-Para clonar e executar a instalação automatizada:
+- Kernel, microcode, drivers de GPU e pacotes específicos de hardware ficam separados para revisão.
+- Repositórios CachyOS, bootloader, firmware e firewall não são alterados pelo instalador.
+- Os ajustes QML do player e os utilitários Python do Caelestia só são aplicados quando as versões instaladas correspondem ao snapshot da máquina original.
+- Configurações existentes são copiadas para \`~/.local/state/dotfiles-backup/\` antes da aplicação.
 
-```bash
-git clone https://github.com/LourenzoARC/dotfiles.git ~/dotfiles
-cd ~/dotfiles
-./install.sh
-```
-
-> Revise o `install.sh` antes de executar. A instalação completa pode alterar pacotes e configurações do sistema.
+O snapshot precisa ser atualizado no computador principal antes de instalar em outra máquina. O instalador bloqueia a instalação completa quando não encontra esse registro, para evitar usar listas de pacotes antigas.
 
 ## 📁 Estrutura do repositório
 
 | Caminho | Conteúdo |
 |:--|:--|
-| `config/hypr/` | Configurações e gerenciamento do Hyprland |
-| `config/fish/` | Shell Fish e plugins |
-| `config/nvim/` | Configuração do Neovim |
-| `config/kitty/` | Terminal Kitty |
-| `config/waybar/` | Barra de status |
-| `config/rofi/` | Lançador de aplicativos |
-| `config/fastfetch/` | Perfil do Fastfetch |
-| `config/btop/` | Tema e configurações do Btop |
-| `config/caelestia/utils/` | Utilitários e customizações Python |
-| `wallpapers/static/` | Coleção de wallpapers |
-| `assets/` | Recursos visuais do repositório |
-| `system/` | Arquivos e ajustes do sistema |
-| `install.sh` | Instalador do ambiente |
-| `update_catalog.py` | Atualização do catálogo de wallpapers |
-| `pacotes-arch.txt` / `pacotes-aur.txt` | Lista de pacotes |
-| `vscode-extensions.txt` | Extensões do VS Code |
+| \`config/hypr/\` | Hyprland e configurações de janelas |
+| \`config/fish/\` | Fish Shell, aliases e funções |
+| \`config/kitty/\` | Terminal Kitty |
+| \`config/fastfetch/\` | Perfil e artes do Fastfetch |
+| \`config/btop/\` | Tema e configurações do Btop |
+| \`config/caelestia/\` | Preferências, assets e utilitários do Caelestia |
+| \`config/quickshell/overrides/\` | QML personalizado, aplicado somente em versões compatíveis |
+| \`config/waybar/\`, \`config/rofi/\`, \`config/nvim/\` | Personalizações desses aplicativos, quando presentes no PC de origem |
+| \`.local/share/icons/hicolor/\` | Ícones personalizados do usuário |
+| \`wallpapers/static/\` | Wallpapers versionados e catálogo do README |
+| \`packages/\` | Listas separadas de Flatpak, hardware e CachyOS |
+| \`system/source-profile.txt\` | Snapshot de versões e origem do ambiente |
+| \`tools/sync-current-arch.sh\` | Captura configs atuais, pacotes e wallpapers |
+| \`bootstrap.sh\` | Entrada de instalação em um comando |
+| \`install.sh\` | Instalador com backups e modos seletivos |
+| \`update_catalog.py\` | Atualizador automático da galeria |
+| \`pacotes-arch.txt\` / \`pacotes-aur.txt\` | Pacotes explícitos da máquina principal |
+| \`vscode-extensions.txt\` | Extensões do VS Code |
 
-## 🎨 Personalizar imagens do Caelestia
+## 🎨 Personalizar imagens e tema do Caelestia
 
-Edite o arquivo de configuração:
+O sincronizador exporta o \`~/.config/caelestia/shell.json\` atual e copia para o repositório as imagens referenciadas por \`general.logo\` e \`paths\`. Assim, o logo do Tadashi e as imagens de bloqueio/notificação não dependem de caminhos específicos como \`/usr/lib/pythonX.Y/site-packages\`.
 
-```bash
+No computador de destino, os caminhos portáveis são convertidos para o diretório home do novo usuário. Para editar depois da instalação:
+
+\`\`\`bash
 nano ~/.config/caelestia/shell.json
-```
+\`\`\`
 
-Exemplo de configuração para manter a transparência desativada e usar imagens próprias:
+Faça backup antes de qualquer edição manual:
 
-```json
-{
-  "appearance": {
-    "transparency": {
-      "enabled": false
-    }
-  },
-  "general": {
-    "apps": {
-      "terminal": ["kitty"]
-    },
-    "logo": "/caminho/para/sua/logo.png"
-  },
-  "paths": {
-    "lockNoNotifsPic": "/caminho/para/imagem-bloqueio.png",
-    "noNotifsPic": "/caminho/para/imagem-sem-notificacoes.png"
-  }
-}
-```
-
-Faça um backup antes de modificar:
-
-```bash
+\`\`\`bash
 cp ~/.config/caelestia/shell.json ~/.config/caelestia/shell.json.bak
-```
+\`\`\`
+
+Para escolher um wallpaper da coleção instalada e ativar o esquema dinâmico do Caelestia:
+
+\`\`\`bash
+caelestia wallpaper -f "$HOME/Pictures/Wallpapers/Dotfiles/NOME_DA_IMAGEM"
+caelestia scheme set -n dynamic
+\`\`\`
+
+Não substitua o arquivo inteiro com um JSON reduzido: preserve suas seções \`general\`, \`paths\` e demais preferências personalizadas.
+
 
 ---
 
