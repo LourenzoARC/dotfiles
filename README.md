@@ -1,72 +1,134 @@
-# Dotfiles - Arch Linux
+<div align="center">
 
-Configurações para o ambiente Arch Linux com Hyprland e o kernel CachyOS (BORE/LTO).
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0b1020,45:312e81,100:0f172a&height=210&section=header&text=DOTFILES&fontSize=52&fontColor=ffffff&animation=fadeIn&fontAlignY=35&desc=ARCH%20LINUX%20%E2%80%A2%20HYPRLAND%20%E2%80%A2%20CAELeSTIA&descAlignY=59&descSize=16" alt="Banner animado Dotfiles" />
 
-## Stack e Ferramentas
+<a href="https://github.com/LourenzoARC/dotfiles">
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=18&duration=2600&pause=900&color=A78BFA&center=true&vCenter=true&width=760&lines=Meu+ambiente+Linux%2C+do+meu+jeito;Arch+Linux+%7C+Hyprland+%7C+Caelestia;Configs%2C+scripts+e+wallpapers" alt="Texto animado" />
+</a>
 
-| Componente | Ferramenta |
-| :--- | :--- |
-| **Sistema Operacional** | Arch Linux |
-| **Kernel** | CachyOS (BORE / LTO) |
-| **Gerenciador de Janelas** | Hyprland (Caelestia) |
-| **Terminal** | Kitty |
-| **Shell** | Fish Shell |
-| **Editor de Texto** | Neovim |
-| **Barra de Status** | Waybar |
-| **Lançador de Aplicativos** | Rofi |
-| **Informações do Sistema** | Fastfetch |
-| **Monitor de Recursos** | Btop |
+<p>
+  <img src="https://img.shields.io/github/stars/LourenzoARC/dotfiles?style=for-the-badge&logo=github&label=STARS&color=8b5cf6" alt="Estrelas" />
+  <img src="https://img.shields.io/github/last-commit/LourenzoARC/dotfiles?style=for-the-badge&logo=git&label=LAST%20COMMIT&color=64748b" alt="Último commit" />
+  <img src="https://img.shields.io/github/repo-size/LourenzoARC/dotfiles?style=for-the-badge&logo=github&label=REPO%20SIZE&color=0ea5e9" alt="Tamanho do repositório" />
+</p>
 
-## Modos de Instalação e Uso
+<p>
+  <a href="https://github.com/LourenzoARC/dotfiles">
+    <img src="https://skillicons.dev/icons?i=arch,linux,neovim,python,git,github&theme=dark" alt="Ícones das tecnologias" />
+  </a>
+</p>
 
-### Opção 1: Apenas Aplicar Configurações e Customizações
-Para quem já possui o ambiente configurado e deseja apenas clonar e aplicar os dotfiles e utilitários Python:
+</div>
+
+## ✦ Sobre o projeto
+
+Este repositório reúne minhas configurações pessoais para um desktop **Arch Linux** com **Hyprland** e **Caelestia**. Aqui ficam os dotfiles, scripts auxiliares, ajustes visuais e minha coleção de wallpapers.
+
+> Um ambiente Linux personalizado, com foco em estética, produtividade e praticidade.
+
+## 🧰 Stack e ferramentas
+
+| Área | Ferramenta |
+|:--|:--|
+| Sistema operacional | **Arch Linux** |
+| Kernel | **CachyOS** (BORE / LTO) |
+| Gerenciador de janelas | **Hyprland** |
+| Shell desktop | **Caelestia** |
+| Terminal | **Kitty** |
+| Shell | **Fish** |
+| Editor | **Neovim** |
+| Barra de status | **Waybar** |
+| Lançador | **Rofi** |
+| Informações do sistema | **Fastfetch** |
+| Monitor de recursos | **Btop** |
+
+## 🚀 Instalação e uso
+
+### Opção 1 — Aplicar configurações
+
+Para quem já possui o ambiente base instalado e deseja copiar as configurações e utilitários:
 
 ```bash
-git clone [https://github.com/LourenzoARC/dotfiles.git](https://github.com/LourenzoARC/dotfiles.git) ~/dotfiles && cd ~/dotfiles && mkdir -p ~/.config && cp -rf config/* ~/.config/ && sudo cp -rf config/caelestia/utils/* /usr/lib/python3.14/site-packages/caelestia/utils/
+git clone https://github.com/LourenzoARC/dotfiles.git ~/dotfiles
+cd ~/dotfiles
+mkdir -p ~/.config
+cp -rf config/* ~/.config/
+sudo cp -rf config/caelestia/utils/* /usr/lib/python3.14/site-packages/caelestia/utils/
 ```
 
-### Opção 2: Instalação Completa do Zero 
-Para clonar e executar a instalação completa automatizada (kernel CachyOS, pacotes, configs e utilitários):
+**Observação:** o caminho `site-packages` acima corresponde à instalação Python 3.14 usada neste setup. Em outra versão do Python, confira o caminho do pacote Caelestia antes de executar a última linha.
+
+### Opção 2 — Instalação completa
+
+Para clonar e executar a instalação automatizada:
 
 ```bash
-git clone [https://github.com/LourenzoARC/dotfiles.git](https://github.com/LourenzoARC/dotfiles.git) ~/dotfiles && cd ~/dotfiles && ./install.sh
+git clone https://github.com/LourenzoARC/dotfiles.git ~/dotfiles
+cd ~/dotfiles
+./install.sh
 ```
 
-## Estrutura do Repositório
+> Revise o `install.sh` antes de executar. A instalação completa pode alterar pacotes e configurações do sistema.
 
-- `config/hypr/`: Configurações e gerenciamento do Hyprland.
-- `config/fish/`: Configurações e plugins do Fish Shell.
-- `config/nvim/`: Arquivos de configuração do Neovim.
-- `config/kitty/`: Configurações do terminal Kitty.
-- `config/waybar/`: Layout e estilos da barra de status.
-- `config/rofi/`: Configurações do menu de aplicativos.
-- `config/fastfetch/`: Perfil do sistema.
-- `config/btop/`: Tema e configurações do monitor de recursos.
-- `config/caelestia/utils/`: Utilitários e customizações em Python.
-- `install.sh`: Script de automação e implantação completa.
+## 📁 Estrutura do repositório
 
-- ## Para Modificar imagens
-- nano ~/.config/caelestia/shell.json
-- {
-    "appearance": {
-        "transparency": {
-            "enabled": false
-        }
-    },
-    "general": {
-        "apps": {
-            "terminal": [
-                "kitty"
-            ]
-        },
-        "logo": "localização img"
-    },
-    "paths": {
-        "localização img",
-        "noNotifsPic": "localização img"
+| Caminho | Conteúdo |
+|:--|:--|
+| `config/hypr/` | Configurações e gerenciamento do Hyprland |
+| `config/fish/` | Shell Fish e plugins |
+| `config/nvim/` | Configuração do Neovim |
+| `config/kitty/` | Terminal Kitty |
+| `config/waybar/` | Barra de status |
+| `config/rofi/` | Lançador de aplicativos |
+| `config/fastfetch/` | Perfil do Fastfetch |
+| `config/btop/` | Tema e configurações do Btop |
+| `config/caelestia/utils/` | Utilitários e customizações Python |
+| `wallpapers/static/` | Coleção de wallpapers |
+| `assets/` | Recursos visuais do repositório |
+| `system/` | Arquivos e ajustes do sistema |
+| `install.sh` | Instalador do ambiente |
+| `update_catalog.py` | Atualização do catálogo de wallpapers |
+| `pacotes-arch.txt` / `pacotes-aur.txt` | Lista de pacotes |
+| `vscode-extensions.txt` | Extensões do VS Code |
+
+## 🎨 Personalizar imagens do Caelestia
+
+Edite o arquivo de configuração:
+
+```bash
+nano ~/.config/caelestia/shell.json
+```
+
+Exemplo de configuração para manter a transparência desativada e usar imagens próprias:
+
+```json
+{
+  "appearance": {
+    "transparency": {
+      "enabled": false
     }
+  },
+  "general": {
+    "apps": {
+      "terminal": ["kitty"]
+    },
+    "logo": "/caminho/para/sua/logo.png"
+  },
+  "paths": {
+    "lockNoNotifsPic": "/caminho/para/imagem-bloqueio.png",
+    "noNotifsPic": "/caminho/para/imagem-sem-notificacoes.png"
+  }
 }
+```
+
+Faça um backup antes de modificar:
+
+```bash
+cp ~/.config/caelestia/shell.json ~/.config/caelestia/shell.json.bak
+```
+
+---
+
 ## 🖼️ Wallpaper Catalog
 
 Clique em qualquer miniatura para abrir em tamanho real e baixar:
