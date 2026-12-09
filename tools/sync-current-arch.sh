@@ -84,6 +84,7 @@ printf "\nPastas de wallpapers detectadas:\n"
 for p in "$HOME/Pictures/Wallpapers" "$HOME/Imagens/Wallpapers" "$HOME/Wallpapers" "$HOME/wallpapers"; do [[ ! -d "$p" ]] || echo "  $p"; done
 read -r -p "Pasta adicional de wallpapers (Enter mantém os já enviados): " WALL
 if [[ -n "$WALL" ]]; then
+  if [[ "$WALL" == "~/"* ]]; then WALL="$HOME/$(printf "%s" "$WALL" | cut -c3-)"; fi
   [[ -d "$WALL" ]] || fail "Pasta não encontrada: $WALL"
   mkdir -p "$DIR/wallpapers/static"; added=0
   while IFS= read -r -d '' image; do
