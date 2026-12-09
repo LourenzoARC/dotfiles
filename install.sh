@@ -58,7 +58,7 @@ apply_configs(){
  for src in "$ROOT"/config/*; do
   [[ -d "$src" ]] || continue
   name="$(basename "$src")"; [[ "$name" == quickshell ]] && continue
-  dest="$HOME/.config/$name"; backup "$dest" ".config/$name"; mkdir -p "$dest"
+  dest="$HOME/.config/$name"; backup "$dest" ".config/$name"; rm -rf -- "$dest"; mkdir -p "$dest"
   if [[ "$name" == caelestia ]]; then
    for item in "$src"/*; do
     [[ ! -e "$item" ]] && continue
