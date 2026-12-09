@@ -1,2 +1,14 @@
-wallpapers/live/
+**/__pycache__/
+*.py[cod]
+*.bak
+*.bak.*
+*.swp
+*.tmp
+*.log
+.env
+.env.*
+!.env.example
+**/secrets/
+**/*.pem
+**/*.key
 wallpapers/live/
