@@ -31,6 +31,16 @@ mkdir -p "$DIR/config/caelestia"
 for name in shell.json hypr-user.lua hypr-vars.lua user-config.fish; do
   [[ ! -f "$HOME/.config/caelestia/$name" ]] || cp -f "$HOME/.config/caelestia/$name" "$DIR/config/caelestia/$name"
 done
+UTILS_PATH="$(python3 - <<'PY'
+import importlib.util
+spec=importlib.util.find_spec("caelestia.utils")
+if spec and spec.submodule_search_locations:
+ print(next(iter(spec.submodule_search_locations)))
+PY
+)"
+if [[ -n "$UTILS_PATH" && -d "$UTILS_PATH" ]]; then
+  copy_tree "$UTILS_PATH" "$DIR/config/caelestia/utils"
+fi
 if [[ -f "$DIR/config/caelestia/shell.json" ]]; then
 python3 - "$DIR/config/caelestia/shell.json" "$DIR/config/caelestia/assets" <<'PY'
 import hashlib,json,shutil,sys
