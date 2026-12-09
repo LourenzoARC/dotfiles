@@ -79,7 +79,10 @@ if [[ -d "$UQ" && -d "$SQ" ]]; then
   done < <(find "$UQ" -type f -name '*.qml' -print0)
   echo "[OK] Overrides QML: $count arquivo(s)."
 fi
-copy_tree "$HOME/.local/share/icons/hicolor" "$DIR/.local/share/icons/hicolor"
+copy_tree "$HOME/.local/share/icons" "$DIR/.local/share/icons"
+copy_tree "$HOME/.local/share/fonts" "$DIR/.local/share/fonts"
+copy_tree "$HOME/.themes" "$DIR/.themes"
+copy_tree "$HOME/.icons" "$DIR/.icons"
 printf "\nPastas de wallpapers detectadas:\n"
 for p in "$HOME/Pictures/Wallpapers" "$HOME/Imagens/Wallpapers" "$HOME/Wallpapers" "$HOME/wallpapers"; do [[ ! -d "$p" ]] || echo "  $p"; done
 read -r -p "Pasta adicional de wallpapers (Enter mantém os já enviados): " WALL
@@ -145,6 +148,7 @@ if command -v flatpak >/dev/null 2>&1; then flatpak list --app --columns=applica
   command -v hyprctl >/dev/null 2>&1 && echo "hyprland=$(hyprctl version 2>/dev/null | head -n1 | xargs)"
   command -v fish >/dev/null 2>&1 && echo "fish=$(fish --version)"
   pacman -Q caelestia-shell 2>/dev/null | awk '{print "caelestia_shell_package=" $2}' || true
+  pacman -Q caelestia-cli 2>/dev/null | awk '{print "caelestia_cli_package=" $2}' || true
   pacman -Q quickshell-git 2>/dev/null | awk '{print "quickshell_package=" $2}' || pacman -Q quickshell 2>/dev/null | awk '{print "quickshell_package=" $2}' || true
 } > "$DIR/system/source-profile.txt"
 python3 - "$DIR/config" "$HOME" <<'PY'
