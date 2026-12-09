@@ -96,24 +96,24 @@ for p in \
   [[ ! -d "$p" ]] || wall_sources+=("$p")
 done
 printf "\nPastas de wallpapers encontradas automaticamente:\n"
-if ((\${#wall_sources[@]})); then
-  printf '  %s\n' "\${wall_sources[@]}"
+if ((${#wall_sources[@]})); then
+  printf '  %s\n' "${wall_sources[@]}"
 else
   echo "  Nenhuma pasta padrão encontrada."
 fi
 read -r -p "Outras pastas para adicionar (separadas por :; Enter usa as encontradas): " extra_wall_dirs
 if [[ -n "$extra_wall_dirs" ]]; then
   IFS=':' read -r -a extra_dirs <<< "$extra_wall_dirs"
-  for p in "\${extra_dirs[@]}"; do
+  for p in "${extra_dirs[@]}"; do
     [[ -n "$p" ]] || continue
-    [[ "$p" == "~/"* ]] && p="$HOME/\${p#\~/}"
+    [[ "$p" == "~/"* ]] && p="$HOME/${p#\~/}"
     [[ -d "$p" ]] || fail "Pasta de wallpapers não encontrada: $p"
     wall_sources+=("$(realpath "$p")")
   done
 fi
 
 mkdir -p "$DIR/wallpapers/static"
-if ((\${#wall_sources[@]})); then
+if ((${#wall_sources[@]})); then
   stage="$(mktemp -d)"
   trap 'rm -rf "$stage"; rm -f "$NATIVE" "$FOREIGN"' EXIT
   declare -A seen_hashes=()
@@ -123,16 +123,16 @@ if ((\${#wall_sources[@]})); then
   done < <(find "$DIR/wallpapers/static" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.gif' \) -print0)
 
   staged=()
-  for source_dir in "\${wall_sources[@]}"; do
+  for source_dir in "${wall_sources[@]}"; do
     while IFS= read -r -d '' image; do
       hash="$(sha256sum "$image" | cut -c1-64)"
-      [[ -n "\${seen_hashes[$hash]:-}" ]] && continue
+      [[ -n "${seen_hashes[$hash]:-}" ]] && continue
       filename="$(basename "$image")"
       candidate="$filename"
       if [[ -e "$DIR/wallpapers/static/$candidate" || -e "$stage/$candidate" ]]; then
-        stem="\${filename%.*}"
-        ext="\${filename##*.}"
-        candidate="$stem-\${hash:0:10}.$ext"
+        stem="${filename%.*}"
+        ext="${filename##*.}"
+        candidate="$stem-${hash:0:10}.$ext"
       fi
       cp -n -- "$image" "$stage/$candidate"
       if [[ -f "$stage/$candidate" ]]; then
@@ -142,9 +142,9 @@ if ((\${#wall_sources[@]})); then
     done < <(find "$source_dir" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.gif' \) -print0)
   done
 
-  if ((\${#staged[@]})); then
-    printf "\nWallpapers novos encontrados (%s):\n" "\${#staged[@]}"
-    printf '  %s\n' "\${staged[@]}"
+  if ((${#staged[@]})); then
+    printf "\nWallpapers novos encontrados (%s):\n" "${#staged[@]}"
+    printf '  %s\n' "${staged[@]}"
     read -r -p "Adicionar essas imagens à galeria e ao GitHub? [S/n] " confirm_wallpapers
     if [[ ! "$confirm_wallpapers" =~ ^([nN]|no|NO)$ ]]; then
       cp -n -- "$stage"/* "$DIR/wallpapers/static/" 2>/dev/null || true
