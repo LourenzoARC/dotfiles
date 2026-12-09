@@ -68,10 +68,12 @@ apply_configs(){
   else cp -a "$src/." "$dest/"; fi
  done
  if [[ -f "$ROOT/config/starship.toml" ]]; then backup "$HOME/.config/starship.toml" ".config/starship.toml"; cp -f "$ROOT/config/starship.toml" "$HOME/.config/starship.toml"; fi
- if [[ -d "$ROOT/.local/share/icons/hicolor" ]]; then
-  backup "$HOME/.local/share/icons/hicolor" ".local/share/icons/hicolor"
-  mkdir -p "$HOME/.local/share/icons/hicolor"; cp -a "$ROOT/.local/share/icons/hicolor/." "$HOME/.local/share/icons/hicolor/"
- fi
+ for rel in .local/share/icons .local/share/fonts .themes .icons; do
+  src="$ROOT/$rel"; dest="$HOME/$rel"
+  [[ ! -d "$src" ]] && continue
+  backup "$dest" "$rel"
+  mkdir -p "$dest"; cp -a "$src/." "$dest/"
+ done
  if [[ -d "$ROOT/wallpapers/static" ]]; then mkdir -p "$HOME/Pictures/Wallpapers/Dotfiles"; cp -an "$ROOT/wallpapers/static/." "$HOME/Pictures/Wallpapers/Dotfiles/"; fi
  python3 - "$HOME/.config" "$HOME" <<'PY'
 import sys
@@ -88,8 +90,10 @@ PY
  # Customizações Python do Caelestia: só instalar quando a versão do shell coincide com a origem.
  if [[ -d "$ROOT/config/caelestia/utils" && -f "$ROOT/system/source-profile.txt" ]]; then
   expected_shell="$(awk -F= '$1=="caelestia_shell_package"{print $2}' "$ROOT/system/source-profile.txt")"
+  expected_cli="$(awk -F= '$1=="caelestia_cli_package"{print $2}' "$ROOT/system/source-profile.txt")"
   current_shell="$(pacman -Q caelestia-shell 2>/dev/null | awk '{print $2}' || true)"
-  if [[ -n "$expected_shell" && "$current_shell" == "$expected_shell" ]]; then
+  current_cli="$(pacman -Q caelestia-cli 2>/dev/null | awk '{print $2}' || true)"
+  if [[ -n "$expected_shell" && "$current_shell" == "$expected_shell" && -n "$expected_cli" && "$current_cli" == "$expected_cli" ]]; then
    utils_path="$(python3 - <<'PY'
 import importlib.util
 spec=importlib.util.find_spec("caelestia.utils")
@@ -104,7 +108,7 @@ PY
     echo "[OK] Utilitários Caelestia aplicados com versão compatível."
    fi
   else
-   echo "[INFO] Utilitários Python Caelestia ignorados: versão diferente da origem."
+   echo "[INFO] Utilitários Python Caelestia ignorados: versões do Shell/CLI diferentes da origem."
   fi
  fi
  if [[ -d "$ROOT/config/quickshell/overrides" && -f "$ROOT/system/source-profile.txt" ]]; then
