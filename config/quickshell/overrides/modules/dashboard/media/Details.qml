@@ -75,52 +75,118 @@ ColumnLayout {
 
     // ATLAS_DYNAMIC_FONT_V2_BEGIN
     readonly property var atlasFontStyles: [
-        { family: "Rubik", weight: Font.Dem
+        { family: "Rubik", weight: Font.DemiBold, italic: false, spacing: 0.0 },
+        { family: "DejaVu Serif", weight: Font.Medium, italic: true, spacing: 0.15 },
+        { family: "DejaVu Sans Mono", weight: Font.Normal, italic: false, spacing: 0.0 },
+        { family: "Noto Sans", weight: Font.Bold, italic: false, spacing: 0.3 },
+        { family: "Liberation Serif", weight: Font.DemiBold, italic: true, spacing: 0.1 }
+    ]
+    readonly property string atlasTrackKey:
+        (Players.active?.trackTitle ?? "") + "|" +
+        (Players.active?.trackArtist ?? "")
+    property string atlasPreviousTrackKey: ""
+    property int atlasStyleIndex: 0
+
+    onAtlasTrackKeyChanged: {
+        if (atlasTrackKey.length === 0)
+            return;
+        if (atlasPreviousTrackKey.length === 0) {
+            atlasPreviousTrackKey = atlasTrackKey;
+            return;
+        }
+        if (atlasTrackKey !== atlasPreviousTrackKey) {
+            atlasPreviousTrackKey = atlasTrackKey;
+            atlasStyleIndex = (atlasStyleIndex + 1) % atlasFontStyles.length;
+        }
+    }
+
+    function atlasFont(baseFont) {
+        const style = atlasFontStyles[atlasStyleIndex];
+        const properties = {
+            family: style.family,
+            weight: style.weight,
+            italic: style.italic,
+            letterSpacing: style.spacing,
+            kerning: baseFont.kerning,
+            capitalization: baseFont.capitalization,
+            wordSpacing: baseFont.wordSpacing
+        };
+        if (baseFont.pixelSize > 0)
+            properties.pixelSize = baseFont.pixelSize;
+        else if (baseFont.pointSize > 0)
+            properties.pointSize = baseFont.pointSize;
+        return Qt.font(properties);
+    }
+    // ATLAS_DYNAMIC_FONT_V2_END
+    readonly property bool hasUnknownLength: (Players.active?.length ?? 0) > 2147483647
+
+    function lengthStr(length: int): string {
+        if (length < 0)
+            return "-1:-1";
+
+        const hours = Math.floor(length / 3600);
+        const mins = Math.floor((length % 3600) / 60);
+        const secs = Math.floor(length % 60).toString().padStart(2, "0");
+
+        if (hours > 0)
+            return `${hours}:${mins.toString().padStart(2, "0")}:${secs}`;
+        return `${mins}:${secs}`;
+    }
+
+    spacing: Tokens.spacing.medium
+
+    Timer {
+        running: Players.active?.isPlaying ?? false
+        interval: GlobalConfig.dashboard.mediaUpdateInterval
+        triggeredOnStart: true
+        repeat: true
+        onTriggered: Players.active?.positionChanged()
+    }
+
+
     RowLayout {
         Layout.fillWidth: true
         spacing: Tokens.spacing.small
 
-    iBold, italic: false, spacing: 0.0 },
-            { family: "DejaVu Serif", weight: Font.Medium, italic: true, spacing: 0.15 },
-            { family: "DejaVu Sans Mono", weight: Font.Normal, italic: false, spacing: 0.0 },
-            { family: "Noto Sans", weight: Font.Bold, italic: false, spacing: 0.3 },
-            { family: "Liberation Serif", weight: Font.DemiBold, italic: true, spacing: 0.1 }
-        ]
-        readonly property string atlasTrackKey:
-            (Players.active?.trackTitle ?? "") + "|" +
-            (Players.active?.trackArtist ?? "")
-        property string atlasPreviousTrackKey: ""
-        property int atlasStyleIndex: 0
-    
-        onAtlasTrackKeyChanged: {
-            if (atlasTrackKey.length === 0)
-                return;
-            if (atlasPreviousTrackKey.length === 0) {
-                atlasPreviousTrackKey = atlasTrackKey;
-                return;
+        StyledText {
+            Layout.fillWidth: true
+            text: Players.active?.trackTitle ?? ""
+            color: Colours.palette.m3primary
+            font: {
+                const key = (Players.active?.trackTitle ?? '') + '|' + (Players.active?.trackArtist ?? '');
+                let hash = 0;
+                for (let i = 0; i < key.length; i++)
+                    hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+                const styles = [{ family: "Rubik", weight: Font.DemiBold, italic: false, spacing: 0.0 },
+                { family: "DejaVu Serif", weight: Font.Medium, italic: true, spacing: 0.1 },
+                { family: "DejaVu Sans Mono", weight: Font.Medium, italic: false, spacing: 0.25 },
+                { family: "Noto Sans", weight: Font.Bold, italic: false, spacing: 0.0 },
+                { family: "Liberation Serif", weight: Font.DemiBold, italic: true, spacing: 0.15 }];
+                const selected = styles[hash % styles.length];
+                const base = Tokens.font.title.medium;
+                const result = {
+                    family: selected.family,
+                    weight: selected.weight,
+                    italic: selected.italic,
+                    letterSpacing: selected.spacing,
+                    kerning: true
+                };
+                if (base.pixelSize > 0)
+                    result.pixelSize = base.pixelSize;
+                else if (base.pointSize > 0)
+                    result.pointSize = base.pointSize;
+                return result;
             }
-            if (atlasTrackKey !== atlasPreviousTrackKey) {
-                atlasPreviousTrackKey = atlasTrackKey;
-                atlasStyleIndex = (atlasStyleIndex + 1) % atlasFontStyles.length;
-            }
-        }
+            elide: Text.ElideRight
+            animate: true
     
-        function atlasFont(baseFont) {
-            const style = atlasFontStyles[atlasStyleIndex];
-            const properties = {
-                family: style.family,
-                weight: style.weight,
-                italic: style.italic,
-                letterSpacing: style.spacing,
-                kerning: baseFont.kerning,
-                capitalization: baseFont.capitalization,
-                wordSpacing: baseFont.wordSpacing
-            };
-            if (baseFont.pixelSize > 0)
-                properties.pixelSize = baseFont.pixelSize;
-            else if (baseFont.pointSize > 0)
-                properties.pointSize = baseFont.pointSize;
-            return Qt.font(properties
+                Behavior on color {
+                    ColorAnimation {
+                        duration: 240
+                        easing.type: Easing.OutCubic
+                    }
+                }
+    }
 
         Rectangle {
             id: outputDeviceBadge
@@ -206,73 +272,6 @@ ColumnLayout {
             }
         }
     }
-);
-    }
-    // ATLAS_DYNAMIC_FONT_V2_END
-    readonly property bool hasUnknownLength: (Players.active?.length ?? 0) > 2147483647
-
-    function lengthStr(length: int): string {
-        if (length < 0)
-            return "-1:-1";
-
-        const hours = Math.floor(length / 3600);
-        const mins = Math.floor((length % 3600) / 60);
-        const secs = Math.floor(length % 60).toString().padStart(2, "0");
-
-        if (hours > 0)
-            return `${hours}:${mins.toString().padStart(2, "0")}:${secs}`;
-        return `${mins}:${secs}`;
-    }
-
-    spacing: Tokens.spacing.medium
-
-    Timer {
-        running: Players.active?.isPlaying ?? false
-        interval: GlobalConfig.dashboard.mediaUpdateInterval
-        triggeredOnStart: true
-        repeat: true
-        onTriggered: Players.active?.positionChanged()
-    }
-
-    StyledText {
-        Layout.fillWidth: true
-        text: Players.active?.trackTitle ?? ""
-        color: Colours.palette.m3primary
-        font: {
-            const key = (Players.active?.trackTitle ?? '') + '|' + (Players.active?.trackArtist ?? '');
-            let hash = 0;
-            for (let i = 0; i < key.length; i++)
-                hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
-            const styles = [{ family: "Rubik", weight: Font.DemiBold, italic: false, spacing: 0.0 },
-            { family: "DejaVu Serif", weight: Font.Medium, italic: true, spacing: 0.1 },
-            { family: "DejaVu Sans Mono", weight: Font.Medium, italic: false, spacing: 0.25 },
-            { family: "Noto Sans", weight: Font.Bold, italic: false, spacing: 0.0 },
-            { family: "Liberation Serif", weight: Font.DemiBold, italic: true, spacing: 0.15 }];
-            const selected = styles[hash % styles.length];
-            const base = Tokens.font.title.medium;
-            const result = {
-                family: selected.family,
-                weight: selected.weight,
-                italic: selected.italic,
-                letterSpacing: selected.spacing,
-                kerning: true
-            };
-            if (base.pixelSize > 0)
-                result.pixelSize = base.pixelSize;
-            else if (base.pointSize > 0)
-                result.pointSize = base.pointSize;
-            return result;
-        }
-        elide: Text.ElideRight
-        animate: true
-
-            Behavior on color {
-                ColorAnimation {
-                    duration: 240
-                    easing.type: Easing.OutCubic
-                }
-            }
-}
 
     StyledText {
         Layout.fillWidth: true
