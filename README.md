@@ -1,156 +1,235 @@
 <div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0b1020,45:312e81,100:0f172a&height=210&section=header&text=DOTFILES&fontSize=52&fontColor=ffffff&animation=fadeIn&fontAlignY=35&desc=ARCH%20LINUX%20%E2%80%A2%20HYPRLAND%20%E2%80%A2%20CAELeSTIA&descAlignY=59&descSize=16" alt="Banner animado Dotfiles" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:080d18,45:172554,100:312e81&height=205&section=header&text=DOTFILES&fontSize=50&fontColor=F8FAFC&animation=fadeIn&fontAlignY=36&desc=ARCH%20LINUX%20%E2%80%A2%20HYPRLAND%20%E2%80%A2%20CAELeSTIA&descAlignY=60&descSize=14" alt="Arch Linux dotfiles" />
 
-<a href="https://github.com/LourenzoARC/dotfiles">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=18&duration=2600&pause=900&color=A78BFA&center=true&vCenter=true&width=760&lines=Meu+ambiente+Linux%2C+do+meu+jeito;Arch+Linux+%7C+Hyprland+%7C+Caelestia;Configs%2C+scripts+e+wallpapers" alt="Texto animado" />
-</a>
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=16&duration=2800&pause=1000&color=93C5FD&center=true&vCenter=true&width=760&lines=Personal+Arch+Linux+workstation;Configuration+as+code;Reproducible+desktop+environment" alt="Descrição animada do projeto" />
 
 <p>
-  <img src="https://img.shields.io/github/stars/LourenzoARC/dotfiles?style=for-the-badge&logo=github&label=STARS&color=8b5cf6" alt="Estrelas" />
-  <img src="https://img.shields.io/github/last-commit/LourenzoARC/dotfiles?style=for-the-badge&logo=git&label=LAST%20COMMIT&color=64748b" alt="Último commit" />
-  <img src="https://img.shields.io/github/repo-size/LourenzoARC/dotfiles?style=for-the-badge&logo=github&label=REPO%20SIZE&color=0ea5e9" alt="Tamanho do repositório" />
+  <a href="https://github.com/LourenzoARC/LourenzoARC"><img src="https://img.shields.io/badge/maintainer-LourenzoARC-334155?style=flat-square&logo=github&logoColor=white" alt="Maintainer" /></a>
+  <img src="https://img.shields.io/badge/platform-Arch%20Linux-1793D1?style=flat-square&logo=archlinux&logoColor=white" alt="Arch Linux" />
+  <img src="https://img.shields.io/github/last-commit/LourenzoARC/dotfiles?style=flat-square&label=last%20commit&color=475569" alt="Last commit" />
+  <img src="https://img.shields.io/github/repo-size/LourenzoARC/dotfiles?style=flat-square&label=repository%20size&color=475569" alt="Repository size" />
 </p>
 
-<p>
-  <a href="https://github.com/LourenzoARC/dotfiles">
-    <img src="https://skillicons.dev/icons?i=arch,linux,neovim,python,git,github&theme=dark" alt="Ícones das tecnologias" />
-  </a>
-</p>
+<img src="https://skillicons.dev/icons?i=arch,linux,bash,python,git,github,neovim&theme=dark" alt="Technology stack" />
 
 </div>
 
-## ✦ Sobre o projeto
+# Arch Linux Workstation
 
-Este repositório reúne minhas configurações pessoais para um desktop **Arch Linux** com **Hyprland** e **Caelestia**. Aqui ficam os dotfiles, scripts auxiliares, ajustes visuais e minha coleção de wallpapers.
+Repositório de configuração da minha estação de trabalho Linux. O objetivo é manter o ambiente **versionado, documentado e reproduzível**: registrar o estado do computador principal, sincronizar configurações e reconstruir a mesma experiência em uma instalação nova de Arch Linux.
 
-> Um ambiente Linux personalizado, com foco em estética, produtividade e praticidade.
+O ambiente é baseado em **Arch Linux, Wayland, Hyprland e Caelestia**, com personalizações de terminal, shell, ícones, fontes, ferramentas de desenvolvimento e wallpapers.
 
-## 🧰 Stack e ferramentas
+## Índice
 
-| Área | Ferramenta |
+- [Visão geral](#visão-geral)
+- [Ambiente](#ambiente)
+- [Sincronizar o computador principal](#sincronizar-o-computador-principal)
+- [Instalar em outro computador](#instalar-em-outro-computador)
+- [Modos de instalação](#modos-de-instalação)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Personalização do Caelestia](#personalização-do-caelestia)
+- [Compatibilidade e segurança](#compatibilidade-e-segurança)
+- [Galeria de wallpapers](#galeria-de-wallpapers)
+
+## Visão geral
+
+O repositório é organizado em quatro grupos:
+
+| Grupo | Responsabilidade |
 |:--|:--|
-| Sistema operacional | **Arch Linux** |
-| Kernel | **CachyOS** (BORE / LTO) |
-| Gerenciador de janelas | **Hyprland** |
-| Shell desktop | **Caelestia** |
-| Terminal | **Kitty** |
-| Shell | **Fish** |
-| Editor | **Neovim** |
-| Barra de status | **Waybar** |
-| Lançador | **Rofi** |
-| Informações do sistema | **Fastfetch** |
-| Monitor de recursos | **Btop** |
+| Configurações | Arquivos do Hyprland, Fish, Kitty, Fastfetch e demais aplicações |
+| Identidade visual | Ícones, fontes, temas, imagens do Caelestia e wallpapers |
+| Automação | Scripts para sincronizar a máquina de origem e instalar em uma máquina nova |
+| Manifestos | Pacotes nativos, AUR, Flatpak, extensões e informações de versão |
 
-## 🖥️ Reproduzir meu Arch Linux em outro computador
+A máquina principal é a fonte de verdade. Sempre que uma configuração ou wallpaper mudar, execute primeiro o sincronizador nela e envie o snapshot atualizado ao GitHub. A máquina de destino instala o estado versionado no repositório.
 
-A ideia deste repositório é registrar o estado real do meu computador principal e permitir recriar o ambiente em outro Arch Linux. O fluxo tem duas etapas: sincronizar a máquina original e depois executar o bootstrap na máquina nova.
+## Ambiente
 
-### 1. No meu computador atual — sincronizar configs e wallpapers
+| Camada | Tecnologia |
+|:--|:--|
+| Sistema operacional | Arch Linux |
+| Sessão gráfica | Wayland |
+| Gerenciador de janelas | Hyprland |
+| Shell desktop | Caelestia / Quickshell |
+| Terminal | Kitty |
+| Shell interativo | Fish |
+| Editor | Neovim |
+| Informações do sistema | Fastfetch |
+| Monitor de recursos | Btop |
+| Automação | Bash e Python |
+| Controle de versão | Git |
 
-Execute no Arch que já está personalizado:
+## Sincronizar o computador principal
+
+Execute esta etapa no computador que já contém as personalizações corretas. O script coleta o estado atual e prepara um commit com as alterações.
+
+### 1. Instalar as ferramentas necessárias
 
 \`\`\`bash
 sudo pacman -S --needed --noconfirm curl git
-curl -fsSL https://raw.githubusercontent.com/LourenzoARC/dotfiles/main/tools/sync-current-arch.sh -o /tmp/dotfiles-sync.sh
+\`\`\`
+
+### 2. Baixar e executar o sincronizador
+
+\`\`\`bash
+curl -fsSL \
+  https://raw.githubusercontent.com/LourenzoARC/dotfiles/main/tools/sync-current-arch.sh \
+  -o /tmp/dotfiles-sync.sh
+
 bash /tmp/dotfiles-sync.sh
 \`\`\`
 
-O sincronizador:
-- captura as configurações atuais do Hyprland, Fish, Kitty, Fastfetch, Btop e outros diretórios selecionados em \`~/.config\`;
-- exporta o \`shell.json\` do Caelestia e copia as imagens usadas pelo logo do Tadashi e pelas telas de notificação para assets portáveis;
-- captura os utilitários Python instalados do Caelestia e apenas os QMLs locais que diferem dos arquivos do pacote instalado;
-- registra pacotes oficiais/AUR explicitamente instalados, extensões do VS Code e aplicativos Flatpak;
-- separa kernel, microcode, GPU e pacotes CachyOS para revisão manual;
-- pergunta qual pasta contém wallpapers adicionais, atualiza a galeria e mostra o resumo antes de criar commit e enviar.
+Durante a execução, informe a pasta onde estão os wallpapers adicionais. O script também:
 
-**Atenção:** quando o sincronizador perguntar a pasta de wallpapers, informe o caminho absoluto da pasta que contém suas imagens. Pressione Enter para manter os wallpapers que já estão no GitHub. Os 65 wallpapers que já estavam no catálogo continuam preservados. O envio exige que o Git esteja configurado e autenticado para fazer push.
+- captura as configurações selecionadas em \`~/.config\`;
+- exporta o \`shell.json\` do Caelestia e copia os arquivos de imagem referenciados por ele;
+- registra QML local que difere da versão instalada do Quickshell;
+- coleta ícones, temas e fontes do usuário;
+- registra pacotes oficiais, AUR, Flatpak e extensões do VS Code;
+- separa pacotes de kernel, microcode, GPU e CachyOS para revisão;
+- atualiza a galeria e apresenta o resumo antes do envio.
 
-### 2. No computador novo — instalar tudo com um comando
+O sincronizador não envia nada sem apresentar as alterações e pedir confirmação. O envio exige autenticação Git com permissão de escrita no repositório.
 
-Em uma instalação nova de Arch Linux ou derivado, cole:
+## Instalar em outro computador
+
+Em uma instalação nova de **Arch Linux ou derivado**, execute o bootstrap abaixo. Ele baixa o repositório e inicia o instalador.
 
 \`\`\`bash
-sudo pacman -S --needed --noconfirm curl git && curl -fsSL https://raw.githubusercontent.com/LourenzoARC/dotfiles/main/bootstrap.sh -o /tmp/dotfiles-bootstrap.sh && bash /tmp/dotfiles-bootstrap.sh
+sudo pacman -S --needed --noconfirm curl git
+
+curl -fsSL \
+  https://raw.githubusercontent.com/LourenzoARC/dotfiles/main/bootstrap.sh \
+  -o /tmp/dotfiles-bootstrap.sh
+
+bash /tmp/dotfiles-bootstrap.sh
 \`\`\`
 
-O bootstrap clona o repositório e executa o instalador. Ele instala os pacotes do snapshot, aplica os dotfiles com backup das configurações existentes, instala os ícones personalizados e copia os wallpapers para \`~/Pictures/Wallpapers/Dotfiles\`.
+O instalador executa a atualização do sistema, instala os pacotes registrados, aplica as configurações e instala os wallpapers em:
 
-### Modos de instalação
+\`\`\`text
+~/Pictures/Wallpapers/Dotfiles/
+\`\`\`
 
-Depois de clonar o repositório, também é possível escolher o que aplicar:
+As configurações que já existirem no computador de destino são copiadas para:
+
+\`\`\`text
+~/.local/state/dotfiles-backup/
+\`\`\`
+
+O processo requer conexão com a internet, usuário com acesso a \`sudo\` e uma instalação funcional de Arch Linux. O helper AUR é preparado quando necessário.
+
+## Modos de instalação
+
+Depois de clonar o repositório, é possível executar somente uma parte do processo:
 
 \`\`\`bash
 cd ~/dotfiles
+
+# Instalar somente configurações, ícones, fontes e wallpapers
 bash install.sh --configs-only
+
+# Instalar somente os pacotes registrados
 bash install.sh --packages-only
+
+# Instalar pacotes e aplicar configurações
+bash install.sh --full
 \`\`\`
 
-Para incluir também a lista separada de hardware, use \`bash install.sh --full --include-hardware\` somente depois de conferir os pacotes de GPU/kernel para o computador de destino.
+Pacotes específicos de kernel e hardware ficam fora da instalação padrão. Para incluí-los, revise primeiro os manifestos e execute:
 
-### O que não é automatizado
+\`\`\`bash
+bash install.sh --full --include-hardware
+\`\`\`
 
-- Kernel, microcode, drivers de GPU e pacotes específicos de hardware ficam separados para revisão.
-- Repositórios CachyOS, bootloader, firmware e firewall não são alterados pelo instalador.
-- Os ajustes QML do player e os utilitários Python do Caelestia só são aplicados quando as versões instaladas correspondem ao snapshot da máquina original.
-- Configurações existentes são copiadas para \`~/.local/state/dotfiles-backup/\` antes da aplicação.
-
-O snapshot precisa ser atualizado no computador principal antes de instalar em outra máquina. O instalador bloqueia a instalação completa quando não encontra esse registro, para evitar usar listas de pacotes antigas.
-
-## 📁 Estrutura do repositório
+## Estrutura do repositório
 
 | Caminho | Conteúdo |
 |:--|:--|
-| \`config/hypr/\` | Hyprland e configurações de janelas |
+| \`config/hypr/\` | Configurações do Hyprland |
 | \`config/fish/\` | Fish Shell, aliases e funções |
-| \`config/kitty/\` | Terminal Kitty |
-| \`config/fastfetch/\` | Perfil e artes do Fastfetch |
+| \`config/kitty/\` | Configuração do terminal |
+| \`config/fastfetch/\` | Perfil, módulos e artes do Fastfetch |
 | \`config/btop/\` | Tema e configurações do Btop |
 | \`config/caelestia/\` | Preferências, assets e utilitários do Caelestia |
-| \`config/quickshell/overrides/\` | QML personalizado, aplicado somente em versões compatíveis |
-| \`config/waybar/\`, \`config/rofi/\`, \`config/nvim/\` | Personalizações desses aplicativos, quando presentes no PC de origem |
-| \`.local/share/icons/hicolor/\` | Ícones personalizados do usuário |
-| \`wallpapers/static/\` | Wallpapers versionados e catálogo do README |
-| \`packages/\` | Listas separadas de Flatpak, hardware e CachyOS |
-| \`system/source-profile.txt\` | Snapshot de versões e origem do ambiente |
-| \`tools/sync-current-arch.sh\` | Captura configs atuais, pacotes e wallpapers |
-| \`bootstrap.sh\` | Entrada de instalação em um comando |
-| \`install.sh\` | Instalador com backups e modos seletivos |
-| \`update_catalog.py\` | Atualizador automático da galeria |
-| \`pacotes-arch.txt\` / \`pacotes-aur.txt\` | Pacotes explícitos da máquina principal |
+| \`config/quickshell/overrides/\` | QML personalizado, condicionado à versão instalada |
+| \`.local/share/icons/\` | Ícones instalados no escopo do usuário |
+| \`.local/share/fonts/\` | Fontes instaladas no escopo do usuário |
+| \`.themes/\` e \`.icons/\` | Temas e ícones legados do usuário |
+| \`wallpapers/static/\` | Coleção de wallpapers versionados |
+| \`packages/\` | Manifestos Flatpak, hardware e CachyOS |
+| \`system/source-profile.txt\` | Versões e dados técnicos não identificáveis da máquina de origem |
+| \`tools/sync-current-arch.sh\` | Sincronização da máquina principal |
+| \`bootstrap.sh\` | Entrada de instalação em outro computador |
+| \`install.sh\` | Instalador com backup e modos seletivos |
+| \`update_catalog.py\` | Geração da galeria do README |
+| \`pacotes-arch.txt\` | Pacotes oficiais explicitamente instalados |
+| \`pacotes-aur.txt\` | Pacotes AUR explicitamente instalados |
 | \`vscode-extensions.txt\` | Extensões do VS Code |
 
-## 🎨 Personalizar imagens e tema do Caelestia
+## Personalização do Caelestia
 
-O sincronizador exporta o \`~/.config/caelestia/shell.json\` atual e copia para o repositório as imagens referenciadas por \`general.logo\` e \`paths\`. Assim, o logo do Tadashi e as imagens de bloqueio/notificação não dependem de caminhos específicos como \`/usr/lib/pythonX.Y/site-packages\`.
-
-No computador de destino, os caminhos portáveis são convertidos para o diretório home do novo usuário. Para editar depois da instalação:
+O arquivo principal de preferências é:
 
 \`\`\`bash
 nano ~/.config/caelestia/shell.json
 \`\`\`
 
-Faça backup antes de qualquer edição manual:
+O sincronizador preserva o JSON completo e exporta para o repositório as imagens referenciadas em \`general.logo\` e \`paths\`. Isso evita depender de caminhos específicos de uma instalação Python, como \`/usr/lib/pythonX.Y/site-packages\`.
 
-\`\`\`bash
-cp ~/.config/caelestia/shell.json ~/.config/caelestia/shell.json.bak
+Exemplo mínimo de estrutura:
+
+\`\`\`json
+{
+  "appearance": {
+    "transparency": {
+      "enabled": false
+    }
+  },
+  "general": {
+    "apps": {
+      "terminal": ["kitty"]
+    },
+    "logo": "/caminho/para/sua/logo.png"
+  },
+  "paths": {
+    "lockNoNotifsPic": "/caminho/para/imagem-bloqueio.png",
+    "noNotifsPic": "/caminho/para/imagem-sem-notificacoes.png"
+  }
+}
 \`\`\`
 
-Para escolher um wallpaper da coleção instalada e ativar o esquema dinâmico do Caelestia:
+Não substitua o arquivo inteiro por um exemplo reduzido: mantenha as demais chaves e preferências existentes. Faça uma cópia antes de editar manualmente:
+
+\`\`\`bash
+cp ~/.config/caelestia/shell.json \
+   ~/.config/caelestia/shell.json.bak
+\`\`\`
+
+Depois de instalar, escolha um wallpaper da coleção e ative o esquema dinâmico:
 
 \`\`\`bash
 caelestia wallpaper -f "$HOME/Pictures/Wallpapers/Dotfiles/NOME_DA_IMAGEM"
 caelestia scheme set -n dynamic
 \`\`\`
 
-Não substitua o arquivo inteiro com um JSON reduzido: preserve suas seções \`general\`, \`paths\` e demais preferências personalizadas.
+## Compatibilidade e segurança
 
+- O projeto é direcionado a Arch Linux e derivados; não é um instalador genérico para Debian, Fedora ou Windows.
+- O instalador não troca kernel, bootloader, firmware, repositórios CachyOS ou regras de firewall.
+- Kernel, microcode e drivers de GPU são mantidos em manifestos separados para revisão no computador de destino.
+- Personalizações QML e utilitários Python do Caelestia só são aplicados quando as versões dos componentes correspondentes coincidem com o snapshot da máquina de origem.
+- Configurações existentes são copiadas para uma pasta de backup antes da aplicação.
+- Revise funções e scripts locais antes de executar comandos administrativos em uma máquina diferente.
 
----
+O snapshot precisa ser atualizado no computador principal antes de reproduzir o ambiente em outro dispositivo. Assim, o repositório permanece como referência para a configuração mais recente.
 
-## 🖼️ Wallpaper Catalog
+## Galeria de wallpapers
 
-Clique em qualquer miniatura para abrir em tamanho real e baixar:
+As miniaturas abaixo fazem parte do repositório. Selecione uma imagem para abrir o arquivo original em tamanho completo.
 
 <!-- WALLPAPER_CATALOG_START -->
 <div align="center">
@@ -221,3 +300,4 @@ Clique em qualquer miniatura para abrir em tamanho real e baixar:
 <a href="https://raw.githubusercontent.com/LourenzoARC/dotfiles/main/wallpapers/static/tadashibd.jpeg" target="_blank"><img src="https://raw.githubusercontent.com/LourenzoARC/dotfiles/main/wallpapers/static/tadashibd.jpeg" width="200px" style="border-radius: 8px; margin: 6px;" /></a>
 </div>
 <!-- WALLPAPER_CATALOG_END -->
+
