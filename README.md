@@ -69,24 +69,24 @@ Execute esta etapa no computador que já contém as personalizações corretas. 
 
 ### 1. Instalar as ferramentas necessárias
 
-\`\`\`bash
+```bash
 sudo pacman -S --needed --noconfirm curl git
-\`\`\`
+```
 
 ### 2. Baixar e executar o sincronizador
 
-\`\`\`bash
+```bash
 curl -fsSL \
   https://raw.githubusercontent.com/LourenzoARC/dotfiles/main/tools/sync-current-arch.sh \
   -o /tmp/dotfiles-sync.sh
 
 bash /tmp/dotfiles-sync.sh
-\`\`\`
+```
 
-Durante a execução, informe a pasta onde estão os wallpapers adicionais. O script também:
+Durante a execução, o sincronizador procura automaticamente pastas comuns de wallpapers (como `~/Pictures/Wallpapers`, `~/Imagens/Wallpapers`, `~/Wallpapers` e pastas de wallpapers do Caelestia). Também aceita várias pastas extras separadas por `:`. Ele compara hashes para evitar duplicatas, mostra a lista de imagens novas e pede confirmação antes de adicioná-las. O script também:
 
-- captura as configurações selecionadas em \`~/.config\`;
-- exporta o \`shell.json\` do Caelestia e copia os arquivos de imagem referenciados por ele;
+- captura as configurações selecionadas em `~/.config`;
+- exporta o `shell.json` do Caelestia e copia os arquivos de imagem referenciados por ele;
 - registra QML local que difere da versão instalada do Quickshell;
 - coleta ícones, temas e fontes do usuário;
 - registra pacotes oficiais, AUR, Flatpak e extensões do VS Code;
@@ -99,7 +99,7 @@ O sincronizador não envia nada sem apresentar as alterações e pedir confirma�
 
 Em uma instalação nova de **Arch Linux ou derivado**, execute o bootstrap abaixo. Ele baixa o repositório e inicia o instalador.
 
-\`\`\`bash
+```bash
 sudo pacman -S --needed --noconfirm curl git
 
 curl -fsSL \
@@ -107,27 +107,27 @@ curl -fsSL \
   -o /tmp/dotfiles-bootstrap.sh
 
 bash /tmp/dotfiles-bootstrap.sh
-\`\`\`
+```
 
 O instalador executa a atualização do sistema, instala os pacotes registrados, aplica as configurações e instala os wallpapers em:
 
-\`\`\`text
+```text
 ~/Pictures/Wallpapers/Dotfiles/
-\`\`\`
+```
 
 As configurações que já existirem no computador de destino são copiadas para:
 
-\`\`\`text
+```text
 ~/.local/state/dotfiles-backup/
-\`\`\`
+```
 
-O processo requer conexão com a internet, usuário com acesso a \`sudo\` e uma instalação funcional de Arch Linux. O helper AUR é preparado quando necessário.
+O processo requer conexão com a internet, usuário com acesso a `sudo` e uma instalação funcional de Arch Linux. O helper AUR é preparado quando necessário.
 
 ## Modos de instalação
 
 Depois de clonar o repositório, é possível executar somente uma parte do processo:
 
-\`\`\`bash
+```bash
 cd ~/dotfiles
 
 # Instalar somente configurações, ícones, fontes e wallpapers
@@ -138,52 +138,52 @@ bash install.sh --packages-only
 
 # Instalar pacotes e aplicar configurações
 bash install.sh --full
-\`\`\`
+```
 
 Pacotes específicos de kernel e hardware ficam fora da instalação padrão. Para incluí-los, revise primeiro os manifestos e execute:
 
-\`\`\`bash
+```bash
 bash install.sh --full --include-hardware
-\`\`\`
+```
 
 ## Estrutura do repositório
 
 | Caminho | Conteúdo |
 |:--|:--|
-| \`config/hypr/\` | Configurações do Hyprland |
-| \`config/fish/\` | Fish Shell, aliases e funções |
-| \`config/kitty/\` | Configuração do terminal |
-| \`config/fastfetch/\` | Perfil, módulos e artes do Fastfetch |
-| \`config/btop/\` | Tema e configurações do Btop |
-| \`config/caelestia/\` | Preferências, assets e utilitários do Caelestia |
-| \`config/quickshell/overrides/\` | QML personalizado, condicionado à versão instalada |
-| \`.local/share/icons/\` | Ícones instalados no escopo do usuário |
-| \`.local/share/fonts/\` | Fontes instaladas no escopo do usuário |
-| \`.themes/\` e \`.icons/\` | Temas e ícones legados do usuário |
-| \`wallpapers/static/\` | Coleção de wallpapers versionados |
-| \`packages/\` | Manifestos Flatpak, hardware e CachyOS |
-| \`system/source-profile.txt\` | Versões e dados técnicos não identificáveis da máquina de origem |
-| \`tools/sync-current-arch.sh\` | Sincronização da máquina principal |
-| \`bootstrap.sh\` | Entrada de instalação em outro computador |
-| \`install.sh\` | Instalador com backup e modos seletivos |
-| \`update_catalog.py\` | Geração da galeria do README |
-| \`pacotes-arch.txt\` | Pacotes oficiais explicitamente instalados |
-| \`pacotes-aur.txt\` | Pacotes AUR explicitamente instalados |
-| \`vscode-extensions.txt\` | Extensões do VS Code |
+| `config/hypr/` | Configurações do Hyprland |
+| `config/fish/` | Fish Shell, aliases e funções |
+| `config/kitty/` | Configuração do terminal |
+| `config/fastfetch/` | Perfil, módulos e artes do Fastfetch |
+| `config/btop/` | Tema e configurações do Btop |
+| `config/caelestia/` | Preferências, assets e utilitários do Caelestia |
+| `config/quickshell/overrides/` | QML personalizado, condicionado à versão instalada |
+| `.local/share/icons/` | Ícones instalados no escopo do usuário |
+| `.local/share/fonts/` | Fontes instaladas no escopo do usuário |
+| `.themes/` e `.icons/` | Temas e ícones legados do usuário |
+| `wallpapers/static/` | Coleção de wallpapers versionados |
+| `packages/` | Manifestos Flatpak, hardware e CachyOS |
+| `system/source-profile.txt` | Versões e dados técnicos não identificáveis da máquina de origem |
+| `tools/sync-current-arch.sh` | Sincronização da máquina principal |
+| `bootstrap.sh` | Entrada de instalação em outro computador |
+| `install.sh` | Instalador com backup e modos seletivos |
+| `update_catalog.py` | Geração da galeria do README |
+| `pacotes-arch.txt` | Pacotes oficiais explicitamente instalados |
+| `pacotes-aur.txt` | Pacotes AUR explicitamente instalados |
+| `vscode-extensions.txt` | Extensões do VS Code |
 
 ## Personalização do Caelestia
 
 O arquivo principal de preferências é:
 
-\`\`\`bash
+```bash
 nano ~/.config/caelestia/shell.json
-\`\`\`
+```
 
-O sincronizador preserva o JSON completo e exporta para o repositório as imagens referenciadas em \`general.logo\` e \`paths\`. Isso evita depender de caminhos específicos de uma instalação Python, como \`/usr/lib/pythonX.Y/site-packages\`.
+O sincronizador preserva o JSON completo e exporta para o repositório as imagens referenciadas em `general.logo` e `paths`. Isso evita depender de caminhos específicos de uma instalação Python, como `/usr/lib/pythonX.Y/site-packages`.
 
 Exemplo mínimo de estrutura:
 
-\`\`\`json
+```json
 {
   "appearance": {
     "transparency": {
@@ -201,21 +201,21 @@ Exemplo mínimo de estrutura:
     "noNotifsPic": "/caminho/para/imagem-sem-notificacoes.png"
   }
 }
-\`\`\`
+```
 
 Não substitua o arquivo inteiro por um exemplo reduzido: mantenha as demais chaves e preferências existentes. Faça uma cópia antes de editar manualmente:
 
-\`\`\`bash
+```bash
 cp ~/.config/caelestia/shell.json \
    ~/.config/caelestia/shell.json.bak
-\`\`\`
+```
 
 Depois de instalar, escolha um wallpaper da coleção e ative o esquema dinâmico:
 
-\`\`\`bash
+```bash
 caelestia wallpaper -f "$HOME/Pictures/Wallpapers/Dotfiles/NOME_DA_IMAGEM"
 caelestia scheme set -n dynamic
-\`\`\`
+```
 
 ## Compatibilidade e segurança
 
