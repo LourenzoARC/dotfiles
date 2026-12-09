@@ -115,7 +115,7 @@ fi
 mkdir -p "$DIR/wallpapers/static"
 if ((${#wall_sources[@]})); then
   stage="$(mktemp -d)"
-  trap 'rm -rf "$stage"; rm -f "$NATIVE" "$FOREIGN"' EXIT
+  trap 'rm -rf "$stage"' EXIT
   declare -A seen_hashes=()
   while IFS= read -r -d '' existing; do
     h="$(sha256sum "$existing" | cut -c1-64)"
